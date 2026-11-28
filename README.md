@@ -1,1 +1,18 @@
-# eatsago
+# Eat.Sago
+
+Aplikasi web pembuat nota pesanan dessert Eat.Sago (mutiara, buah, jelly, susu, keju).
+
+- Versi saat ini: **v0.1** (Tahap 1: kerangka proyek, tema pink pastel, tiga tab)
+- Teknologi: Vite, React, TypeScript, Tailwind CSS, komponen gaya shadcn/ui, lucide-react
+- Rencana: nota struk lebar 7 cm (bisa diatur), output PNG dan PDF, menu tersimpan, ongkir dan DP
+
+## Menjalankan di komputer
+
+```
+npm install
+npm run dev
+```
+
+## Deploy
+
+Otomatis ke GitHub Pages lewat GitHub Actions setiap ada perubahan di branch `main`.

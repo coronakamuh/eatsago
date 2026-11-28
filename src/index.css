@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 345 60% 98%;
+    --foreground: 340 25% 20%;
+    --card: 0 0% 100%;
+    --card-foreground: 340 25% 20%;
+    --primary: 340 75% 84%;
+    --primary-foreground: 340 35% 20%;
+    --secondary: 340 45% 94%;
+    --secondary-foreground: 340 25% 25%;
+    --muted: 340 30% 95%;
+    --muted-foreground: 340 12% 45%;
+    --accent: 340 55% 90%;
+    --accent-foreground: 340 25% 20%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 340 30% 90%;
+    --input: 340 30% 90%;
+    --ring: 340 65% 75%;
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
