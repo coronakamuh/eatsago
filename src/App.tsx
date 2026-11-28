@@ -9,9 +9,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import MenuPage from "@/pages/MenuPage";
 
 const APP_NAME = "Eat.Sago";
-const APP_VERSION = "v0.1";
+const APP_VERSION = "v0.2";
 
 type TabId = "pesanan" | "menu" | "pengaturan";
 
@@ -45,19 +46,6 @@ function PesananPage() {
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-function MenuPage() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Daftar Menu</CardTitle>
-        <CardDescription>
-          Tambah, ubah, dan hapus nama menu beserta harga hadir di Tahap 2.
-        </CardDescription>
-      </CardHeader>
-    </Card>
   );
 }
 
