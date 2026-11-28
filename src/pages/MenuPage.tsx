@@ -9,25 +9,28 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { InputRupiah } from "@/components/ui/input-rupiah";
 import { Label } from "@/components/ui/label";
-import { formatRupiah, keAngka } from "@/lib/format";
+import { useKonfirmasi } from "@/components/konfirmasi";
+import { formatRupiah } from "@/lib/format";
 import { useMenuStore } from "@/store/menu";
 
 export default function MenuPage() {
   const { items, tambah, ubah, hapus } = useMenuStore();
+  const konfirmasi = useKonfirmasi();
 
   const [editId, setEditId] = useState<string | null>(null);
   const [nama, setNama] = useState("");
-  const [harga, setHarga] = useState("");
+  const [harga, setHarga] = useState(0);
   const [satuan, setSatuan] = useState("Pcs");
 
   const sedangEdit = editId !== null;
-  const bisaSimpan = nama.trim() !== "" && keAngka(harga) > 0;
+  const bisaSimpan = nama.trim() !== "" && harga > 0;
 
   function reset() {
     setEditId(null);
     setNama("");
-    setHarga("");
+    setHarga(0);
     setSatuan("Pcs");
   }
 
@@ -35,7 +38,7 @@ export default function MenuPage() {
     if (!bisaSimpan) return;
     const data = {
       nama: nama.trim(),
-      harga: keAngka(harga),
+      harga,
       satuan: satuan.trim() || "Pcs",
     };
     if (editId) ubah(editId, data);
@@ -48,13 +51,19 @@ export default function MenuPage() {
     if (!m) return;
     setEditId(m.id);
     setNama(m.nama);
-    setHarga(String(m.harga));
+    setHarga(m.harga);
     setSatuan(m.satuan);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function hapusMenu(id: string, namaMenu: string) {
-    if (window.confirm(`Hapus menu "${namaMenu}"?`)) {
+  async function hapusMenu(id: string, namaMenu: string) {
+    const ya = await konfirmasi({
+      judul: "Hapus menu?",
+      isi: `Menu "${namaMenu}" akan dihapus dari daftar.`,
+      ya: "Ya, hapus",
+      bahaya: true,
+    });
+    if (ya) {
       hapus(id);
       if (editId === id) reset();
     }
@@ -81,14 +90,8 @@ export default function MenuPage() {
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2 space-y-1.5">
-              <Label htmlFor="harga">Harga (Rp)</Label>
-              <Input
-                id="harga"
-                inputMode="numeric"
-                placeholder="15000"
-                value={harga}
-                onChange={(e) => setHarga(e.target.value.replace(/\D/g, ""))}
-              />
+              <Label htmlFor="harga">Harga</Label>
+              <InputRupiah id="harga" value={harga} onChange={setHarga} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="satuan">Satuan</Label>

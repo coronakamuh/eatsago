@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Clock, Minus, Plus, ReceiptText, RotateCcw, Trash2 } from "lucide-react";
-import JamPicker from "@/components/JamPicker";
+import { Minus, Plus, ReceiptText, RotateCcw } from "lucide-react";
+import { useKonfirmasi } from "@/components/konfirmasi";
+import TanggalPicker from "@/components/TanggalPicker";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,8 +10,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { InputRupiah } from "@/components/ui/input-rupiah";
 import { Label } from "@/components/ui/label";
-import { formatRupiah, keAngka } from "@/lib/format";
+import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useMenuStore } from "@/store/menu";
 import { hitungPesanan, useOrderStore } from "@/store/order";
@@ -20,19 +21,16 @@ function Baris({
   label,
   nilai,
   tebal,
-  className,
 }: {
   label: string;
   nilai: string;
   tebal?: boolean;
-  className?: string;
 }) {
   return (
     <div
       className={cn(
         "flex items-center justify-between text-sm",
-        tebal && "font-semibold",
-        className
+        tebal && "font-semibold"
       )}
     >
       <span>{label}</span>
@@ -81,25 +79,33 @@ export default function PesananPage({
 }) {
   const menu = useMenuStore((s) => s.items);
   const o = useOrderStore();
-
-  const [pilihId, setPilihId] = useState("");
-  const [jumlahPilih, setJumlahPilih] = useState(1);
+  const konfirmasi = useKonfirmasi();
 
   const hasil = hitungPesanan(o.items, o.ongkir, o.dp, o.jenis);
+  const totalPorsi = o.items.reduce((t, i) => t + i.jumlah, 0);
 
-  function tambahKePesanan() {
-    const m = menu.find((x) => x.id === pilihId);
-    if (!m) return;
-    o.tambahItem(m, jumlahPilih);
-    setJumlahPilih(1);
-  }
+  // Daftar baris: semua menu, ditambah item pesanan yang menunya sudah dihapus
+  const baris = [
+    ...menu.map((m) => ({
+      menu: m,
+      jumlah: o.items.find((i) => i.menuId === m.id)?.jumlah ?? 0,
+    })),
+    ...o.items
+      .filter((i) => !menu.some((m) => m.id === i.menuId))
+      .map((i) => ({
+        menu: { id: i.menuId, nama: i.nama, harga: i.harga, satuan: i.satuan },
+        jumlah: i.jumlah,
+      })),
+  ];
 
-  function pesananBaru() {
-    if (window.confirm("Mulai pesanan baru? Isian pesanan saat ini dihapus.")) {
-      o.reset();
-      setPilihId("");
-      setJumlahPilih(1);
-    }
+  async function pesananBaru() {
+    const ya = await konfirmasi({
+      judul: "Mulai pesanan baru?",
+      isi: "Isian pesanan saat ini akan dihapus.",
+      ya: "Ya, mulai baru",
+      bahaya: true,
+    });
+    if (ya) o.reset();
   }
 
   return (
@@ -107,7 +113,9 @@ export default function PesananPage({
       <Card>
         <CardHeader>
           <CardTitle>Data Pesanan</CardTitle>
-          <CardDescription>Nama pelanggan, tanggal, dan jam.</CardDescription>
+          <CardDescription>
+            Jam terisi otomatis (W.I.B) saat nota dibuka.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="space-y-1.5">
@@ -119,35 +127,27 @@ export default function PesananPage({
               onChange={(e) => o.setNama(e.target.value)}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="tanggal">Tanggal</Label>
-              <Input
-                id="tanggal"
-                type="date"
-                value={o.tanggal}
-                onChange={(e) => o.setTanggal(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="jam">Jam</Label>
-              <JamPicker id="jam" value={o.jam} onChange={o.setJam} />
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="tanggal">Tanggal</Label>
+            <TanggalPicker
+              id="tanggal"
+              value={o.tanggal}
+              onChange={o.setTanggal}
+            />
           </div>
-          <Button variant="outline" size="sm" onClick={o.setSekarang}>
-            <Clock className="h-4 w-4" /> Isi waktu sekarang
-          </Button>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Item Pesanan</CardTitle>
-          <CardDescription>Pilih menu lalu atur jumlahnya.</CardDescription>
+          <CardTitle>Pilih Pesanan</CardTitle>
+          <CardDescription>
+            Tekan tombol + pada menu yang dipesan.
+          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {menu.length === 0 ? (
-            <div className="space-y-2">
+        <CardContent className="p-0">
+          {baris.length === 0 ? (
+            <div className="space-y-2 px-5 pb-5">
               <p className="text-sm text-muted-foreground">
                 Belum ada menu. Tambahkan menu dulu di halaman Menu.
               </p>
@@ -156,106 +156,53 @@ export default function PesananPage({
               </Button>
             </div>
           ) : (
-            <div className="space-y-3">
-              <select
-                value={pilihId}
-                onChange={(e) => setPilihId(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
-              >
-                <option value="">Pilih menu...</option>
-                {menu.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.nama} - {formatRupiah(m.harga)}
-                  </option>
-                ))}
-              </select>
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label="Kurangi jumlah"
-                    onClick={() => setJumlahPilih((n) => Math.max(1, n - 1))}
-                  >
-                    <Minus className="h-4 w-4" />
-                  </Button>
-                  <span className="w-8 text-center text-sm font-medium">
-                    {jumlahPilih}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label="Tambah jumlah"
-                    onClick={() => setJumlahPilih((n) => n + 1)}
-                  >
-                    <Plus className="h-4 w-4" />
-                  </Button>
-                </div>
-                <Button
-                  className="flex-1"
-                  onClick={tambahKePesanan}
-                  disabled={!pilihId}
+            <ul className="divide-y border-y">
+              {baris.map(({ menu: m, jumlah }) => (
+                <li
+                  key={m.id}
+                  className={cn(
+                    "flex items-center gap-3 px-5 py-3 transition-colors",
+                    jumlah > 0 && "bg-secondary"
+                  )}
                 >
-                  <Plus className="h-4 w-4" /> Tambah ke pesanan
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {o.items.length > 0 && (
-            <ul className="divide-y rounded-md border">
-              {o.items.map((i) => (
-                <li key={i.menuId} className="space-y-2 p-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
-                        {i.nama} ({i.satuan})
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {i.jumlah} x {formatRupiah(i.harga)}
-                      </p>
-                    </div>
-                    <p className="whitespace-nowrap text-sm font-medium">
-                      {formatRupiah(i.harga * i.jumlah)}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{m.nama}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatRupiah(m.harga)} / {m.satuan}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-8 w-8"
-                        aria-label={`Kurangi ${i.nama}`}
-                        onClick={() => o.ubahJumlah(i.menuId, -1)}
-                      >
-                        <Minus className="h-3.5 w-3.5" />
-                      </Button>
-                      <span className="w-8 text-center text-sm">
-                        {i.jumlah}
-                      </span>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-8 w-8"
-                        aria-label={`Tambah ${i.nama}`}
-                        onClick={() => o.ubahJumlah(i.menuId, 1)}
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
+                  <div className="flex items-center gap-1">
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="icon"
-                      className="h-8 w-8"
-                      aria-label={`Hapus ${i.nama}`}
-                      onClick={() => o.hapusItem(i.menuId)}
+                      className="h-9 w-9"
+                      aria-label={`Kurangi ${m.nama}`}
+                      disabled={jumlah === 0}
+                      onClick={() => o.ubahJumlah(m.id, -1)}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Minus className="h-4 w-4" />
+                    </Button>
+                    <span className="w-8 text-center text-sm font-semibold">
+                      {jumlah}
+                    </span>
+                    <Button
+                      size="icon"
+                      className="h-9 w-9"
+                      aria-label={`Tambah ${m.nama}`}
+                      onClick={() => o.tambahItem(m, 1)}
+                    >
+                      <Plus className="h-4 w-4" />
                     </Button>
                   </div>
                 </li>
               ))}
             </ul>
+          )}
+          {totalPorsi > 0 && (
+            <p className="px-5 py-3 text-sm text-muted-foreground">
+              Total dipesan: <span className="font-semibold">{totalPorsi}</span>{" "}
+              item
+            </p>
           )}
         </CardContent>
       </Card>
@@ -293,25 +240,17 @@ export default function PesananPage({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="ongkir">Ongkir (Rp)</Label>
-              <Input
+              <Label htmlFor="ongkir">Ongkir</Label>
+              <InputRupiah
                 id="ongkir"
-                inputMode="numeric"
-                placeholder="0"
-                value={o.ongkir === 0 ? "" : String(o.ongkir)}
-                onChange={(e) => o.setOngkir(keAngka(e.target.value))}
+                value={o.ongkir}
+                onChange={o.setOngkir}
               />
             </div>
             {o.jenis === "tagihan" && (
               <div className="space-y-1.5">
-                <Label htmlFor="dp">DP (Rp)</Label>
-                <Input
-                  id="dp"
-                  inputMode="numeric"
-                  placeholder="0"
-                  value={o.dp === 0 ? "" : String(o.dp)}
-                  onChange={(e) => o.setDp(keAngka(e.target.value))}
-                />
+                <Label htmlFor="dp">DP</Label>
+                <InputRupiah id="dp" value={o.dp} onChange={o.setDp} />
               </div>
             )}
           </div>

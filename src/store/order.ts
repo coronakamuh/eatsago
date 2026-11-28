@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { jamSekarang, tanggalSekarang } from "@/lib/format";
+import { tanggalSekarang } from "@/lib/format";
 import type { MenuItem } from "@/store/menu";
 
 export interface OrderItem {
@@ -17,7 +17,6 @@ export type MetodeBayar = "Cash" | "Transfer";
 interface OrderState {
   nama: string;
   tanggal: string;
-  jam: string;
   items: OrderItem[];
   ongkir: number;
   dp: number;
@@ -27,8 +26,6 @@ interface OrderState {
   setMetode: (v: MetodeBayar) => void;
   setNama: (v: string) => void;
   setTanggal: (v: string) => void;
-  setJam: (v: string) => void;
-  setSekarang: () => void;
   tambahItem: (menu: MenuItem, jumlah: number) => void;
   ubahJumlah: (menuId: string, delta: number) => void;
   hapusItem: (menuId: string) => void;
@@ -40,7 +37,6 @@ interface OrderState {
 const awal = () => ({
   nama: "",
   tanggal: tanggalSekarang(),
-  jam: jamSekarang(),
   items: [] as OrderItem[],
   ongkir: 0,
   dp: 0,
@@ -56,9 +52,6 @@ export const useOrderStore = create<OrderState>()(
       setMetode: (metode) => set({ metode }),
       setNama: (nama) => set({ nama }),
       setTanggal: (tanggal) => set({ tanggal }),
-      setJam: (jam) => set({ jam }),
-      setSekarang: () =>
-        set({ tanggal: tanggalSekarang(), jam: jamSekarang() }),
       tambahItem: (menu, jumlah) =>
         set((s) => {
           const ada = s.items.find((i) => i.menuId === menu.id);

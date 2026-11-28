@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, FileDown, Image as GambarIcon, Share2 } from "lucide-react";
+import { toast } from "sonner";
 import Nota from "@/components/Nota";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,23 +22,21 @@ export default function NotaPage({ onKembali }: { onKembali: () => void }) {
 
   const notaRef = useRef<HTMLDivElement>(null);
   const [sibuk, setSibuk] = useState<Aksi | null>(null);
-  const [pesan, setPesan] = useState("");
 
   async function jalankan(aksi: Aksi) {
     const node = notaRef.current;
     if (!node || sibuk) return;
     setSibuk(aksi);
-    setPesan("");
     try {
       const dasar = namaFile(nama, tanggal);
       const dataUrl = await buatPng(node);
 
       if (aksi === "png") {
         unduh(await dataUrlKeBlob(dataUrl), `${dasar}.png`);
-        setPesan("Gambar nota diunduh.");
+        toast.success("Gambar nota diunduh");
       } else if (aksi === "pdf") {
         unduh(await buatPdf(node, dataUrl), `${dasar}.pdf`);
-        setPesan("PDF nota diunduh.");
+        toast.success("PDF nota diunduh");
       } else {
         const hasil = await bagikan(
           await dataUrlKeBlob(dataUrl),
@@ -45,15 +44,15 @@ export default function NotaPage({ onKembali }: { onKembali: () => void }) {
           "image/png"
         );
         if (hasil === "tidak-didukung") {
-          setPesan(
-            "Perangkat ini belum mendukung menu bagikan. Pakai tombol Unduh Gambar."
-          );
+          toast.error("Menu bagikan tidak didukung di perangkat ini", {
+            description: "Pakai tombol Unduh Gambar.",
+          });
         } else if (hasil === "ok") {
-          setPesan("Nota dibagikan.");
+          toast.success("Nota dibagikan");
         }
       }
     } catch {
-      setPesan("Gagal membuat nota. Coba lagi.");
+      toast.error("Gagal membuat nota. Coba lagi.");
     } finally {
       setSibuk(null);
     }
@@ -100,11 +99,6 @@ export default function NotaPage({ onKembali }: { onKembali: () => void }) {
                 {sibuk === "pdf" ? "Menyiapkan..." : "Unduh PDF"}
               </Button>
             </div>
-            {pesan && (
-              <p className="text-center text-xs text-muted-foreground">
-                {pesan}
-              </p>
-            )}
           </div>
         </>
       ) : (

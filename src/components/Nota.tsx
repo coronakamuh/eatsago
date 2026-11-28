@@ -1,5 +1,5 @@
-import { forwardRef } from "react";
-import { formatAngka, tanggalIndo } from "@/lib/format";
+import { forwardRef, useEffect, useState } from "react";
+import { formatAngka, jamWib, tanggalNota } from "@/lib/format";
 import { hitungPesanan, useOrderStore } from "@/store/order";
 import { usePengaturanStore } from "@/store/pengaturan";
 
@@ -34,6 +34,13 @@ const Nota = forwardRef<HTMLDivElement>(function Nota(_props, ref) {
   const { kepala, ucapan, lebarCm } = usePengaturanStore();
   const h = hitungPesanan(o.items, o.ongkir, o.dp, o.jenis);
 
+  // Jam berjalan otomatis tiap detik (W.I.B) selama nota ditampilkan
+  const [jam, setJam] = useState(jamWib);
+  useEffect(() => {
+    const t = setInterval(() => setJam(jamWib()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
   return (
     <div
       ref={ref}
@@ -54,19 +61,16 @@ const Nota = forwardRef<HTMLDivElement>(function Nota(_props, ref) {
       </div>
 
       <div className="whitespace-pre-line pb-1 text-center">{kepala}</div>
-      <div className="pb-1 text-center font-bold">
-        {h.lunas ? "NOTA LUNAS" : "NOTA TAGIHAN"}
-      </div>
 
       <Garis char="=" />
       <div className="py-0.5">
         <div className="flex">
           <span className="w-16 shrink-0">Tanggal</span>
-          <span>: {tanggalIndo(o.tanggal)}</span>
+          <span>: {tanggalNota(o.tanggal)}</span>
         </div>
         <div className="flex">
           <span className="w-16 shrink-0">Jam</span>
-          <span>: {o.jam}</span>
+          <span>: {jam} W.I.B</span>
         </div>
         <div className="flex">
           <span className="w-16 shrink-0">Nama</span>

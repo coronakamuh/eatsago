@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
+import { useKonfirmasi } from "@/components/konfirmasi";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,6 +15,7 @@ import { usePengaturanStore } from "@/store/pengaturan";
 
 export default function PengaturanPage() {
   const p = usePengaturanStore();
+  const konfirmasi = useKonfirmasi();
   const [lebarTeks, setLebarTeks] = useState(String(p.lebarCm));
 
   function ubahLebar(teks: string) {
@@ -22,8 +24,14 @@ export default function PengaturanPage() {
     if (!isNaN(n) && n >= 4 && n <= 21) p.setLebarCm(n);
   }
 
-  function pulihkan() {
-    if (window.confirm("Kembalikan pengaturan nota ke isi awal?")) {
+  async function pulihkan() {
+    const ya = await konfirmasi({
+      judul: "Kembalikan ke isi awal?",
+      isi: "Kepala nota, ucapan penutup, dan lebar nota kembali seperti semula.",
+      ya: "Ya, kembalikan",
+      bahaya: true,
+    });
+    if (ya) {
       p.pulihkan();
       setLebarTeks("7");
     }
