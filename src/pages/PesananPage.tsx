@@ -16,7 +16,7 @@ import { pesanGalat } from "@/lib/supabase";
 import type { NotaTersimpan } from "@/lib/tipe";
 import { cn } from "@/lib/utils";
 import { useMenuStore } from "@/store/menu";
-import { hitungPesanan, useOrderStore } from "@/store/order";
+import { hitungKembali, hitungPesanan, useOrderStore } from "@/store/order";
 
 function Baris({
   label,
@@ -58,6 +58,8 @@ export default function PesananPage({
   const hasil = hitungPesanan(o.items, o.ongkir, o.dp, o.jenis);
   const totalPorsi = o.items.reduce((t, i) => t + i.jumlah, 0);
   const mengedit = o.editId !== null;
+  const kembali = o.jenis === "lunas" ? hitungKembali(hasil.total, o.uang) : 0;
+  const uangKurang = o.jenis === "lunas" && o.uang > 0 && o.uang < hasil.total;
 
   // Semua menu, ditambah item pesanan yang menunya sudah dihapus dari daftar
   const baris = [
@@ -95,6 +97,12 @@ export default function PesananPage({
       toast.error("DP melebihi total", { description: "Periksa lagi nominalnya." });
       return;
     }
+    if (uangKurang) {
+      toast.error("Uang diterima kurang dari total", {
+        description: "Periksa lagi nominalnya.",
+      });
+      return;
+    }
     setMenyimpan(true);
     try {
       const payload: PayloadNota = {
@@ -106,7 +114,8 @@ export default function PesananPage({
         jenis: o.jenis,
         metode: o.jenis === "lunas" ? o.metode : null,
         ongkir: o.ongkir,
-        dp: o.jenis === "tagihan" ? o.dp : 0,
+        // Kolom dp di database: DP untuk nota tagihan, uang diterima untuk nota lunas
+        dp: o.jenis === "tagihan" ? o.dp : o.uang,
         subtotal: hasil.subtotal,
         total: hasil.total,
         sisa: hasil.sisa,
@@ -141,7 +150,7 @@ export default function PesananPage({
             <p className="text-xs text-muted-foreground">
               {mengedit
                 ? "Ubah isi nota lalu simpan perubahan."
-                : "Jam dicatat otomatis (W.I.B) saat nota disimpan."}
+                : "Jam dicatat otomatis saat nota disimpan."}
             </p>
           </div>
           <Button variant="ghost" size="sm" onClick={kosongkan}>
@@ -279,7 +288,7 @@ export default function PesananPage({
             <div
               className={cn(
                 "grid gap-3",
-                o.jenis === "tagihan" ? "grid-cols-2" : "grid-cols-1"
+                "grid-cols-2"
               )}
             >
               <div className="space-y-1">
@@ -296,19 +305,37 @@ export default function PesananPage({
                   <InputRupiah id="dp" value={o.dp} onChange={o.setDp} />
                 </div>
               )}
+              {o.jenis === "lunas" && (
+                <div className="space-y-1">
+                  <Label htmlFor="uang" className="text-xs text-muted-foreground">
+                    Uang diterima
+                  </Label>
+                  <InputRupiah id="uang" value={o.uang} onChange={o.setUang} />
+                </div>
+              )}
             </div>
 
             <div className="space-y-1 border-t pt-3">
-              <Baris
-                redup
-                label="Subtotal"
-                nilai={formatRupiah(hasil.subtotal)}
-              />
               {o.ongkir > 0 && (
-                <Baris redup label="Ongkir" nilai={formatRupiah(o.ongkir)} />
+                <>
+                  <Baris
+                    redup
+                    label="Subtotal"
+                    nilai={formatRupiah(hasil.subtotal)}
+                  />
+                  <Baris redup label="Ongkir" nilai={formatRupiah(o.ongkir)} />
+                </>
               )}
               {hasil.lunas ? (
-                <Baris tebal label="Total" nilai={formatRupiah(hasil.total)} />
+                <>
+                  <Baris tebal label="Total" nilai={formatRupiah(hasil.total)} />
+                  {o.uang > 0 && (
+                    <Baris redup label="Uang diterima" nilai={formatRupiah(o.uang)} />
+                  )}
+                  {kembali > 0 && (
+                    <Baris tebal label="Kembali" nilai={formatRupiah(kembali)} />
+                  )}
+                </>
               ) : (
                 <>
                   <Baris redup label="Total" nilai={formatRupiah(hasil.total)} />
@@ -325,6 +352,11 @@ export default function PesananPage({
               {hasil.dpMelebihi && (
                 <p className="pt-1 text-xs text-destructive">
                   DP melebihi total. Periksa lagi nominalnya.
+                </p>
+              )}
+              {uangKurang && (
+                <p className="pt-1 text-xs text-destructive">
+                  Uang diterima kurang dari total. Periksa lagi nominalnya.
                 </p>
               )}
             </div>

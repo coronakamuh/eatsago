@@ -22,6 +22,7 @@ interface OrderState {
   items: OrderItem[];
   ongkir: number;
   dp: number;
+  uang: number; // uang diterima (nota lunas), dipakai untuk menghitung kembalian
   jenis: JenisNota;
   metode: MetodeBayar;
   setJenis: (v: JenisNota) => void;
@@ -33,6 +34,7 @@ interface OrderState {
   hapusItem: (menuId: string) => void;
   setOngkir: (v: number) => void;
   setDp: (v: number) => void;
+  setUang: (v: number) => void;
   muatNota: (n: NotaTersimpan, menu: MenuItem[]) => void;
   reset: () => void;
 }
@@ -46,6 +48,7 @@ const awal = () => ({
   items: [] as OrderItem[],
   ongkir: 0,
   dp: 0,
+  uang: 0,
   jenis: "lunas" as JenisNota,
   metode: "Cash" as MetodeBayar,
 });
@@ -93,6 +96,7 @@ export const useOrderStore = create<OrderState>()(
         set((s) => ({ items: s.items.filter((i) => i.menuId !== menuId) })),
       setOngkir: (ongkir) => set({ ongkir }),
       setDp: (dp) => set({ dp }),
+      setUang: (uang) => set({ uang }),
       muatNota: (n, menu) => {
         const dipakai = new Set<string>();
         const items = n.items.map((i, idx) => {
@@ -117,7 +121,9 @@ export const useOrderStore = create<OrderState>()(
           tanggal: n.tanggal,
           items,
           ongkir: n.ongkir,
-          dp: n.dp,
+          // Kolom dp di database: DP untuk nota tagihan, uang diterima untuk nota lunas
+          dp: n.jenis === "tagihan" ? n.dp : 0,
+          uang: n.jenis === "lunas" ? n.dp : 0,
           jenis: n.jenis,
           metode: n.metode ?? "Cash",
         });
@@ -127,6 +133,11 @@ export const useOrderStore = create<OrderState>()(
     { name: "eatsago-draf" }
   )
 );
+
+/** Kembalian: selisih uang diterima dengan total, 0 kalau uang tidak melebihi total. */
+export function hitungKembali(total: number, uang: number) {
+  return uang > total ? uang - total : 0;
+}
 
 /**
  * Nota lunas: seluruh total sudah dibayar, sisa selalu 0 (DP tidak dipakai).

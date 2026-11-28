@@ -3,7 +3,7 @@ import IkonWhatsApp from "@/components/IkonWhatsApp";
 import { formatAngka, tanggalNota } from "@/lib/format";
 import { uraiKepala } from "@/lib/kepala";
 import type { NotaData } from "@/lib/tipe";
-import { hitungPesanan } from "@/store/order";
+import { hitungKembali, hitungPesanan } from "@/store/order";
 import { usePengaturanStore } from "@/store/pengaturan";
 
 function Garis({ char }: { char: "=" | "-" }) {
@@ -47,6 +47,8 @@ const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
 ) {
   const { kepala, ucapan, lebarCm } = usePengaturanStore();
   const h = hitungPesanan(data.items, data.ongkir, data.dp, data.jenis);
+  // Nota lunas: kolom dp berisi uang diterima
+  const kembali = h.lunas ? hitungKembali(h.total, data.dp) : 0;
   const { baris, waBawah } = uraiKepala(kepala);
 
   return (
@@ -86,10 +88,10 @@ const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
         </div>
         <div className="flex">
           <span className="w-16 shrink-0">Jam</span>
-          <span>: {data.jam} W.I.B</span>
+          <span>: {data.jam}</span>
         </div>
         <div className="flex">
-          <span className="w-16 shrink-0">Nama</span>
+          <span className="w-16 shrink-0">Cust</span>
           <span className="break-words">: {data.nama || "-"}</span>
         </div>
       </div>
@@ -111,15 +113,22 @@ const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
 
       <Garis char="-" />
       <div className="py-0.5">
-        <Baris kiri="Sub Total :" kanan={formatAngka(h.subtotal)} />
         {data.ongkir > 0 && (
-          <Baris kiri="Ongkir :" kanan={formatAngka(data.ongkir)} />
+          <>
+            <Baris kiri="Sub Total :" kanan={formatAngka(h.subtotal)} />
+            <Baris kiri="Ongkir :" kanan={formatAngka(data.ongkir)} />
+          </>
         )}
         <Baris kiri="Total :" kanan={formatAngka(h.total)} tebal />
         {h.lunas ? (
           <>
             <Baris kiri="Pembayaran :" kanan={data.metode ?? "Cash"} />
-            <Baris kiri="Sisa Bayar :" kanan={formatAngka(0)} />
+            {data.dp > 0 && (
+              <Baris kiri="Uang Diterima :" kanan={formatAngka(data.dp)} />
+            )}
+            {kembali > 0 && (
+              <Baris kiri="Kembali :" kanan={formatAngka(kembali)} tebal />
+            )}
             <Baris kiri="Status :" kanan="LUNAS" tebal />
           </>
         ) : (
