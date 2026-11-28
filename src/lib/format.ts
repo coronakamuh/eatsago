@@ -63,6 +63,13 @@ export function jamWib(): string {
   return `${p.hour}:${p.minute}:${p.second}`;
 }
 
+/** "2026-11-28" -> "28 Nov" */
+export function tanggalPendek(iso: string): string {
+  const [, b, h] = iso.split("-").map(Number);
+  if (!b || !h) return iso;
+  return `${h} ${NAMA_BULAN_SINGKAT[b - 1]}`;
+}
+
 /** "2026-11-28" -> "Sabtu, 28-Nov-26" */
 export function tanggalNota(iso: string): string {
   const [t, b, h] = iso.split("-").map(Number);

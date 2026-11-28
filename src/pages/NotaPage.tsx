@@ -1,7 +1,16 @@
 import { useRef, useState } from "react";
-import { ArrowLeft, FileDown, Image as GambarIcon, Share2 } from "lucide-react";
+import {
+  ArrowLeft,
+  FileDown,
+  Image as GambarIcon,
+  Pencil,
+  Share2,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
+import { useKonfirmasi } from "@/components/konfirmasi";
 import Nota from "@/components/Nota";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   bagikan,
@@ -11,24 +20,36 @@ import {
   namaFile,
   unduh,
 } from "@/lib/ekspor";
-import { useOrderStore } from "@/store/order";
+import { hapusNota } from "@/lib/nota";
+import { pesanGalat } from "@/lib/supabase";
+import type { NotaTersimpan } from "@/lib/tipe";
 
 type Aksi = "png" | "pdf" | "bagikan";
 
-export default function NotaPage({ onKembali }: { onKembali: () => void }) {
-  const adaItem = useOrderStore((s) => s.items.length > 0);
-  const nama = useOrderStore((s) => s.nama);
-  const tanggal = useOrderStore((s) => s.tanggal);
-
+export default function NotaPage({
+  nota,
+  labelKembali,
+  onKembali,
+  onEdit,
+  onHapus,
+}: {
+  nota: NotaTersimpan;
+  labelKembali: string;
+  onKembali: () => void;
+  onEdit: (nota: NotaTersimpan) => void;
+  onHapus: () => void;
+}) {
+  const konfirmasi = useKonfirmasi();
   const notaRef = useRef<HTMLDivElement>(null);
   const [sibuk, setSibuk] = useState<Aksi | null>(null);
+  const [menghapus, setMenghapus] = useState(false);
 
   async function jalankan(aksi: Aksi) {
     const node = notaRef.current;
     if (!node || sibuk) return;
     setSibuk(aksi);
     try {
-      const dasar = namaFile(nama, tanggal);
+      const dasar = namaFile(nota.nama, nota.tanggal);
       const dataUrl = await buatPng(node);
 
       if (aksi === "png") {
@@ -58,54 +79,88 @@ export default function NotaPage({ onKembali }: { onKembali: () => void }) {
     }
   }
 
+  async function hapus() {
+    const ya = await konfirmasi({
+      judul: "Hapus nota?",
+      isi: `Nota No. ${nota.nomor}${nota.nama ? ` (${nota.nama})` : ""} akan dihapus dari database dan rekap penjualan.`,
+      ya: "Ya, hapus",
+      bahaya: true,
+    });
+    if (!ya) return;
+    setMenghapus(true);
+    try {
+      await hapusNota(nota.id);
+      toast.success("Nota dihapus");
+      onHapus();
+    } catch (e) {
+      toast.error("Gagal menghapus nota", { description: pesanGalat(e) });
+      setMenghapus(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
-      <Button variant="outline" size="sm" onClick={onKembali}>
-        <ArrowLeft className="h-4 w-4" /> Kembali ke pesanan
-      </Button>
+      <div className="flex items-center justify-between">
+        <Button variant="ghost" size="sm" className="-ml-2" onClick={onKembali}>
+          <ArrowLeft className="h-4 w-4" /> {labelKembali}
+        </Button>
+        <div className="flex items-center gap-2">
+          <Badge variant={nota.jenis === "lunas" ? "sukses" : "peringatan"}>
+            {nota.jenis === "lunas" ? "Lunas" : "Belum lunas"}
+          </Badge>
+          <span className="text-sm font-semibold">No. {nota.nomor}</span>
+        </div>
+      </div>
 
-      {adaItem ? (
-        <>
-          <div className="overflow-x-auto rounded-lg bg-muted p-4">
-            <div className="mx-auto w-fit shadow-md">
-              <Nota ref={notaRef} />
-            </div>
-          </div>
+      <div className="overflow-x-auto rounded-2xl bg-muted p-4">
+        <div className="mx-auto w-fit shadow-md">
+          <Nota ref={notaRef} data={nota} />
+        </div>
+      </div>
 
-          <div className="space-y-2">
-            <Button
-              className="w-full"
-              onClick={() => jalankan("bagikan")}
-              disabled={sibuk !== null}
-            >
-              <Share2 className="h-4 w-4" />
-              {sibuk === "bagikan" ? "Menyiapkan..." : "Bagikan / Simpan ke Foto"}
-            </Button>
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                variant="secondary"
-                onClick={() => jalankan("png")}
-                disabled={sibuk !== null}
-              >
-                <GambarIcon className="h-4 w-4" />
-                {sibuk === "png" ? "Menyiapkan..." : "Unduh Gambar"}
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => jalankan("pdf")}
-                disabled={sibuk !== null}
-              >
-                <FileDown className="h-4 w-4" />
-                {sibuk === "pdf" ? "Menyiapkan..." : "Unduh PDF"}
-              </Button>
-            </div>
-          </div>
-        </>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Belum ada item di pesanan. Tambahkan item dulu.
-        </p>
-      )}
+      <div className="space-y-2">
+        <Button
+          className="w-full"
+          size="lg"
+          onClick={() => void jalankan("bagikan")}
+          disabled={sibuk !== null}
+        >
+          <Share2 className="h-4 w-4" />
+          {sibuk === "bagikan" ? "Menyiapkan..." : "Bagikan / Simpan ke Foto"}
+        </Button>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => void jalankan("png")}
+            disabled={sibuk !== null}
+          >
+            <GambarIcon className="h-4 w-4" />
+            {sibuk === "png" ? "Menyiapkan..." : "Unduh Gambar"}
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => void jalankan("pdf")}
+            disabled={sibuk !== null}
+          >
+            <FileDown className="h-4 w-4" />
+            {sibuk === "pdf" ? "Menyiapkan..." : "Unduh PDF"}
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <Button variant="outline" onClick={() => onEdit(nota)}>
+            <Pencil className="h-4 w-4" /> Edit
+          </Button>
+          <Button
+            variant="outline"
+            className="text-destructive"
+            onClick={() => void hapus()}
+            disabled={menghapus}
+          >
+            <Trash2 className="h-4 w-4" />
+            {menghapus ? "Menghapus..." : "Hapus"}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

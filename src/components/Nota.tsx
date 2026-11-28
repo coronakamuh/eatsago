@@ -1,6 +1,9 @@
-import { forwardRef, useEffect, useState } from "react";
-import { formatAngka, jamWib, tanggalNota } from "@/lib/format";
-import { hitungPesanan, useOrderStore } from "@/store/order";
+import { forwardRef } from "react";
+import IkonWhatsApp from "@/components/IkonWhatsApp";
+import { formatAngka, tanggalNota } from "@/lib/format";
+import { uraiKepala } from "@/lib/kepala";
+import type { NotaData } from "@/lib/tipe";
+import { hitungPesanan } from "@/store/order";
 import { usePengaturanStore } from "@/store/pengaturan";
 
 function Garis({ char }: { char: "=" | "-" }) {
@@ -28,18 +31,23 @@ function Baris({
   );
 }
 
-/** Nota gaya struk kasir. Lebar mengikuti pengaturan (bawaan 7 cm). */
-const Nota = forwardRef<HTMLDivElement>(function Nota(_props, ref) {
-  const o = useOrderStore();
-  const { kepala, ucapan, lebarCm } = usePengaturanStore();
-  const h = hitungPesanan(o.items, o.ongkir, o.dp, o.jenis);
+function BarisWa({ nomor }: { nomor: string }) {
+  return (
+    <div className="flex items-center justify-center gap-1">
+      <IkonWhatsApp className="h-3 w-3 shrink-0" />
+      <span>{nomor}</span>
+    </div>
+  );
+}
 
-  // Jam berjalan otomatis tiap detik (W.I.B) selama nota ditampilkan
-  const [jam, setJam] = useState(jamWib);
-  useEffect(() => {
-    const t = setInterval(() => setJam(jamWib()), 1000);
-    return () => clearInterval(t);
-  }, []);
+/** Nota gaya struk kasir. Lebar mengikuti pengaturan (bawaan 7 cm). */
+const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
+  { data },
+  ref
+) {
+  const { kepala, ucapan, lebarCm } = usePengaturanStore();
+  const h = hitungPesanan(data.items, data.ongkir, data.dp, data.jenis);
+  const { baris, waBawah } = uraiKepala(kepala);
 
   return (
     <div
@@ -60,28 +68,36 @@ const Nota = forwardRef<HTMLDivElement>(function Nota(_props, ref) {
         />
       </div>
 
-      <div className="whitespace-pre-line pb-1 text-center">{kepala}</div>
+      <div className="pb-1 text-center">
+        {baris.map((b, i) =>
+          b.wa ? (
+            <BarisWa key={i} nomor={b.teks} />
+          ) : (
+            <div key={i}>{b.teks}</div>
+          )
+        )}
+      </div>
 
       <Garis char="=" />
       <div className="py-0.5">
         <div className="flex">
           <span className="w-16 shrink-0">Tanggal</span>
-          <span>: {tanggalNota(o.tanggal)}</span>
+          <span>: {tanggalNota(data.tanggal)}</span>
         </div>
         <div className="flex">
           <span className="w-16 shrink-0">Jam</span>
-          <span>: {jam} W.I.B</span>
+          <span>: {data.jam} W.I.B</span>
         </div>
         <div className="flex">
           <span className="w-16 shrink-0">Nama</span>
-          <span className="break-words">: {o.nama || "-"}</span>
+          <span className="break-words">: {data.nama || "-"}</span>
         </div>
       </div>
       <Garis char="=" />
 
       <div className="space-y-1 py-1">
-        {o.items.map((i) => (
-          <div key={i.menuId}>
+        {data.items.map((i, idx) => (
+          <div key={idx}>
             <div className="break-words">
               {i.nama} ({i.satuan})
             </div>
@@ -96,17 +112,19 @@ const Nota = forwardRef<HTMLDivElement>(function Nota(_props, ref) {
       <Garis char="-" />
       <div className="py-0.5">
         <Baris kiri="Sub Total :" kanan={formatAngka(h.subtotal)} />
-        {o.ongkir > 0 && <Baris kiri="Ongkir :" kanan={formatAngka(o.ongkir)} />}
+        {data.ongkir > 0 && (
+          <Baris kiri="Ongkir :" kanan={formatAngka(data.ongkir)} />
+        )}
         <Baris kiri="Total :" kanan={formatAngka(h.total)} tebal />
         {h.lunas ? (
           <>
-            <Baris kiri="Pembayaran :" kanan={o.metode} />
+            <Baris kiri="Pembayaran :" kanan={data.metode ?? "Cash"} />
             <Baris kiri="Sisa Bayar :" kanan={formatAngka(0)} />
             <Baris kiri="Status :" kanan="LUNAS" tebal />
           </>
         ) : (
           <>
-            {o.dp > 0 && <Baris kiri="DP :" kanan={formatAngka(o.dp)} />}
+            {data.dp > 0 && <Baris kiri="DP :" kanan={formatAngka(data.dp)} />}
             <Baris kiri="Sisa Tagihan :" kanan={formatAngka(h.sisa)} tebal />
             <Baris kiri="Status :" kanan="BELUM LUNAS" tebal />
           </>
@@ -115,6 +133,11 @@ const Nota = forwardRef<HTMLDivElement>(function Nota(_props, ref) {
       <Garis char="=" />
 
       <div className="whitespace-pre-line pt-2 text-center">{ucapan}</div>
+      {waBawah && (
+        <div className="pt-1">
+          <BarisWa nomor={waBawah} />
+        </div>
+      )}
     </div>
   );
 });

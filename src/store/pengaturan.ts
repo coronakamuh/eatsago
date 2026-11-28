@@ -1,31 +1,104 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { pesanGalat, supabase } from "@/lib/supabase";
 
-interface PengaturanState {
+export interface DataPengaturan {
   kepala: string;
   ucapan: string;
   lebarCm: number;
-  setKepala: (v: string) => void;
-  setUcapan: (v: string) => void;
-  setLebarCm: (v: number) => void;
-  pulihkan: () => void;
 }
 
-const bawaan = {
+export const BAWAAN: DataPengaturan = {
   kepala: "Alamat toko belum diisi\nIG : @eat.sago\nWA : 08xxxxxxxxxx",
   ucapan: "Terima kasih, selamat menikmati!",
   lebarCm: 7,
 };
 
-export const usePengaturanStore = create<PengaturanState>()(
-  persist(
-    (set) => ({
-      ...bawaan,
-      setKepala: (kepala) => set({ kepala }),
-      setUcapan: (ucapan) => set({ ucapan }),
-      setLebarCm: (lebarCm) => set({ lebarCm }),
-      pulihkan: () => set({ ...bawaan }),
-    }),
-    { name: "eatsago-pengaturan" }
-  )
-);
+interface PengaturanState extends DataPengaturan {
+  status: "belum" | "memuat" | "siap" | "gagal";
+  galat: string;
+  muat: () => Promise<void>;
+  simpan: (d: DataPengaturan) => Promise<void>;
+}
+
+const KUNCI_LAMA = "eatsago-pengaturan";
+
+/** Pengaturan yang dulu tersimpan di HP (versi sebelum v0.8). */
+function bacaLama(): DataPengaturan | null {
+  try {
+    const mentah = localStorage.getItem(KUNCI_LAMA);
+    if (!mentah) return null;
+    const s = JSON.parse(mentah)?.state;
+    if (
+      s &&
+      typeof s.kepala === "string" &&
+      typeof s.ucapan === "string" &&
+      Number.isFinite(s.lebarCm)
+    ) {
+      return { kepala: s.kepala, ucapan: s.ucapan, lebarCm: Number(s.lebarCm) };
+    }
+  } catch {
+    /* abaikan */
+  }
+  return null;
+}
+
+function samaDenganBawaan(d: DataPengaturan): boolean {
+  return (
+    d.kepala === BAWAAN.kepala &&
+    d.ucapan === BAWAAN.ucapan &&
+    d.lebarCm === BAWAAN.lebarCm
+  );
+}
+
+async function tulis(d: DataPengaturan) {
+  const { error } = await supabase
+    .from("es_pengaturan")
+    .update({ kepala: d.kepala, ucapan: d.ucapan, lebar_cm: d.lebarCm })
+    .eq("id", 1);
+  if (error) throw error;
+}
+
+export const usePengaturanStore = create<PengaturanState>()((set, get) => ({
+  ...BAWAAN,
+  status: "belum",
+  galat: "",
+
+  muat: async () => {
+    if (get().status === "memuat") return;
+    set({ status: "memuat", galat: "" });
+    try {
+      const { data, error } = await supabase
+        .from("es_pengaturan")
+        .select("kepala,ucapan,lebar_cm")
+        .eq("id", 1)
+        .single();
+      if (error) throw error;
+      let isi: DataPengaturan = {
+        kepala: data.kepala,
+        ucapan: data.ucapan,
+        lebarCm: Number(data.lebar_cm),
+      };
+      // Pindahkan sekali pengaturan lama dari HP, kalau database masih isi awal
+      const lama = bacaLama();
+      if (lama && samaDenganBawaan(isi) && !samaDenganBawaan(lama)) {
+        await tulis(lama);
+        isi = lama;
+      }
+      if (lama) {
+        try {
+          localStorage.removeItem(KUNCI_LAMA);
+        } catch {
+          /* abaikan */
+        }
+      }
+      set({ ...isi, status: "siap" });
+    } catch (e) {
+      set({ status: "gagal", galat: pesanGalat(e) });
+    }
+  },
+
+  simpan: async (d) => {
+    await tulis(d);
+    set({ ...d });
+  },
+}));

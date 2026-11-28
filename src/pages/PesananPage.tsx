@@ -1,18 +1,19 @@
-import { Minus, Plus, ReceiptText, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { Minus, Plus, RotateCcw, Save } from "lucide-react";
+import { toast } from "sonner";
 import { useKonfirmasi } from "@/components/konfirmasi";
 import TanggalPicker from "@/components/TanggalPicker";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { InputRupiah } from "@/components/ui/input-rupiah";
 import { Label } from "@/components/ui/label";
-import { formatRupiah } from "@/lib/format";
+import { Segmen } from "@/components/ui/segmen";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatRupiah, jamWib } from "@/lib/format";
+import { simpanNota, type PayloadNota } from "@/lib/nota";
+import { pesanGalat } from "@/lib/supabase";
+import type { NotaTersimpan } from "@/lib/tipe";
 import { cn } from "@/lib/utils";
 import { useMenuStore } from "@/store/menu";
 import { hitungPesanan, useOrderStore } from "@/store/order";
@@ -21,15 +22,18 @@ function Baris({
   label,
   nilai,
   tebal,
+  redup,
 }: {
   label: string;
   nilai: string;
   tebal?: boolean;
+  redup?: boolean;
 }) {
   return (
     <div
       className={cn(
         "flex items-center justify-between text-sm",
+        redup && "text-muted-foreground",
         tebal && "font-semibold"
       )}
     >
@@ -39,52 +43,23 @@ function Baris({
   );
 }
 
-function Pilihan<T extends string>({
-  label,
-  nilai,
-  onPilih,
-  opsi,
-}: {
-  label: string;
-  nilai: T;
-  onPilih: (v: T) => void;
-  opsi: { nilai: T; teks: string }[];
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label>{label}</Label>
-      <div className="grid grid-cols-2 gap-2">
-        {opsi.map((p) => (
-          <Button
-            key={p.nilai}
-            type="button"
-            variant={nilai === p.nilai ? "default" : "outline"}
-            aria-pressed={nilai === p.nilai}
-            onClick={() => onPilih(p.nilai)}
-          >
-            {p.teks}
-          </Button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function PesananPage({
   onBukaMenu,
-  onLihatNota,
+  onTersimpan,
 }: {
   onBukaMenu: () => void;
-  onLihatNota: () => void;
+  onTersimpan: (nota: NotaTersimpan) => void;
 }) {
-  const menu = useMenuStore((s) => s.items);
+  const { items: menu, status, galat, muat } = useMenuStore();
   const o = useOrderStore();
   const konfirmasi = useKonfirmasi();
+  const [menyimpan, setMenyimpan] = useState(false);
 
   const hasil = hitungPesanan(o.items, o.ongkir, o.dp, o.jenis);
   const totalPorsi = o.items.reduce((t, i) => t + i.jumlah, 0);
+  const mengedit = o.editId !== null;
 
-  // Daftar baris: semua menu, ditambah item pesanan yang menunya sudah dihapus
+  // Semua menu, ditambah item pesanan yang menunya sudah dihapus dari daftar
   const baris = [
     ...menu.map((m) => ({
       menu: m,
@@ -98,56 +73,136 @@ export default function PesananPage({
       })),
   ];
 
-  async function pesananBaru() {
+  async function kosongkan() {
     const ya = await konfirmasi({
-      judul: "Mulai pesanan baru?",
-      isi: "Isian pesanan saat ini akan dihapus.",
-      ya: "Ya, mulai baru",
+      judul: mengedit ? "Batalkan edit nota?" : "Kosongkan pesanan?",
+      isi: mengedit
+        ? "Perubahan yang belum disimpan akan dibuang. Nota lama tetap aman."
+        : "Isian pesanan saat ini akan dihapus.",
+      ya: mengedit ? "Ya, batalkan" : "Ya, kosongkan",
       bahaya: true,
     });
     if (ya) o.reset();
   }
 
-  return (
-    <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>Data Pesanan</CardTitle>
-          <CardDescription>
-            Jam terisi otomatis (W.I.B) saat nota dibuka.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="pelanggan">Nama pelanggan</Label>
-            <Input
-              id="pelanggan"
-              placeholder="Contoh: Budi"
-              value={o.nama}
-              onChange={(e) => o.setNama(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="tanggal">Tanggal</Label>
-            <TanggalPicker
-              id="tanggal"
-              value={o.tanggal}
-              onChange={o.setTanggal}
-            />
-          </div>
-        </CardContent>
-      </Card>
+  async function simpan() {
+    if (menyimpan) return;
+    if (o.items.length === 0) {
+      toast.error("Pilih menu dulu");
+      return;
+    }
+    if (hasil.dpMelebihi) {
+      toast.error("DP melebihi total", { description: "Periksa lagi nominalnya." });
+      return;
+    }
+    setMenyimpan(true);
+    try {
+      const payload: PayloadNota = {
+        id: o.editId ?? undefined,
+        nama: o.nama.trim(),
+        tanggal: o.tanggal,
+        // Nota baru: jam W.I.B saat tombol ditekan. Edit: jam asli nota dipertahankan.
+        jam: mengedit ? (o.jam ?? jamWib()) : jamWib(),
+        jenis: o.jenis,
+        metode: o.jenis === "lunas" ? o.metode : null,
+        ongkir: o.ongkir,
+        dp: o.jenis === "tagihan" ? o.dp : 0,
+        subtotal: hasil.subtotal,
+        total: hasil.total,
+        sisa: hasil.sisa,
+        items: o.items.map(({ nama, harga, satuan, jumlah }) => ({
+          nama,
+          harga,
+          satuan,
+          jumlah,
+        })),
+      };
+      const { id, nomor } = await simpanNota(payload);
+      toast.success(mengedit ? "Nota diperbarui" : "Nota tersimpan", {
+        description: `No. ${nomor}`,
+      });
+      o.reset();
+      onTersimpan({ ...payload, id, nomor });
+    } catch (e) {
+      toast.error("Gagal menyimpan nota", { description: pesanGalat(e) });
+    } finally {
+      setMenyimpan(false);
+    }
+  }
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Pilih Pesanan</CardTitle>
-          <CardDescription>
-            Tekan tombol + pada menu yang dipesan.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
-          {baris.length === 0 ? (
-            <div className="space-y-2 px-5 pb-5">
+  return (
+    <>
+      <div className="space-y-4 px-5 py-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold leading-tight">
+              {mengedit ? `Edit Nota No. ${o.nomor}` : "Pesanan Baru"}
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              {mengedit
+                ? "Ubah isi nota lalu simpan perubahan."
+                : "Jam dicatat otomatis (W.I.B) saat nota disimpan."}
+            </p>
+          </div>
+          <Button variant="ghost" size="sm" onClick={kosongkan}>
+            <RotateCcw className="h-4 w-4" />
+            {mengedit ? "Batal" : "Kosongkan"}
+          </Button>
+        </div>
+
+        <Card>
+          <CardContent className="space-y-3 p-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="pelanggan" className="text-xs text-muted-foreground">
+                Nama pelanggan
+              </Label>
+              <Input
+                id="pelanggan"
+                placeholder="Contoh: Budi"
+                value={o.nama}
+                onChange={(e) => o.setNama(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="tanggal" className="text-xs text-muted-foreground">
+                Tanggal
+              </Label>
+              <TanggalPicker
+                id="tanggal"
+                value={o.tanggal}
+                onChange={o.setTanggal}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="overflow-hidden">
+          <div className="flex items-baseline justify-between px-4 pb-2 pt-4">
+            <h3 className="text-sm font-semibold">Pilih menu</h3>
+            {totalPorsi > 0 && (
+              <span className="text-xs text-muted-foreground">
+                {totalPorsi} item dipilih
+              </span>
+            )}
+          </div>
+
+          {status === "memuat" || status === "belum" ? (
+            <div className="space-y-2 p-4 pt-1">
+              <Skeleton className="h-14" />
+              <Skeleton className="h-14" />
+              <Skeleton className="h-14" />
+            </div>
+          ) : status === "gagal" ? (
+            <div className="space-y-2 px-4 pb-4">
+              <p className="text-sm text-destructive">
+                Menu gagal dimuat: {galat}
+              </p>
+              <Button variant="outline" size="sm" onClick={() => void muat()}>
+                Coba lagi
+              </Button>
+            </div>
+          ) : baris.length === 0 ? (
+            <div className="space-y-2 px-4 pb-4">
               <p className="text-sm text-muted-foreground">
                 Belum ada menu. Tambahkan menu dulu di halaman Menu.
               </p>
@@ -156,12 +211,12 @@ export default function PesananPage({
               </Button>
             </div>
           ) : (
-            <ul className="divide-y border-y">
+            <ul className="divide-y border-t">
               {baris.map(({ menu: m, jumlah }) => (
                 <li
                   key={m.id}
                   className={cn(
-                    "flex items-center gap-3 px-5 py-3 transition-colors",
+                    "flex items-center gap-3 px-4 py-3 transition-colors",
                     jumlah > 0 && "bg-secondary"
                   )}
                 >
@@ -198,104 +253,111 @@ export default function PesananPage({
               ))}
             </ul>
           )}
-          {totalPorsi > 0 && (
-            <p className="px-5 py-3 text-sm text-muted-foreground">
-              Total dipesan: <span className="font-semibold">{totalPorsi}</span>{" "}
-              item
-            </p>
-          )}
-        </CardContent>
-      </Card>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Pembayaran</CardTitle>
-          <CardDescription>
-            Pilih jenis nota. Lunas: pilih Cash atau Transfer. Tagihan: isi DP
-            kalau ada.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Pilihan
-            label="Jenis nota"
-            nilai={o.jenis}
-            onPilih={o.setJenis}
-            opsi={[
-              { nilai: "lunas", teks: "Lunas" },
-              { nilai: "tagihan", teks: "Tagihan" },
-            ]}
-          />
-
-          {o.jenis === "lunas" && (
-            <Pilihan
-              label="Pembayaran"
-              nilai={o.metode}
-              onPilih={o.setMetode}
+        <Card>
+          <CardContent className="space-y-3 p-4">
+            <Segmen
+              nilai={o.jenis}
+              onPilih={o.setJenis}
               opsi={[
-                { nilai: "Cash", teks: "Cash" },
-                { nilai: "Transfer", teks: "Transfer" },
+                { nilai: "lunas", teks: "Lunas" },
+                { nilai: "tagihan", teks: "Tagihan" },
               ]}
             />
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="ongkir">Ongkir</Label>
-              <InputRupiah
-                id="ongkir"
-                value={o.ongkir}
-                onChange={o.setOngkir}
+            {o.jenis === "lunas" && (
+              <Segmen
+                nilai={o.metode}
+                onPilih={o.setMetode}
+                opsi={[
+                  { nilai: "Cash", teks: "Cash" },
+                  { nilai: "Transfer", teks: "Transfer" },
+                ]}
               />
-            </div>
-            {o.jenis === "tagihan" && (
-              <div className="space-y-1.5">
-                <Label htmlFor="dp">DP</Label>
-                <InputRupiah id="dp" value={o.dp} onChange={o.setDp} />
+            )}
+
+            <div
+              className={cn(
+                "grid gap-3",
+                o.jenis === "tagihan" ? "grid-cols-2" : "grid-cols-1"
+              )}
+            >
+              <div className="space-y-1">
+                <Label htmlFor="ongkir" className="text-xs text-muted-foreground">
+                  Ongkir
+                </Label>
+                <InputRupiah id="ongkir" value={o.ongkir} onChange={o.setOngkir} />
               </div>
-            )}
-          </div>
-
-          <div className="space-y-2 rounded-md bg-secondary p-4">
-            <Baris label="Sub Total" nilai={formatRupiah(hasil.subtotal)} />
-            <Baris label="Ongkir" nilai={formatRupiah(o.ongkir)} />
-            <Baris label="Total" nilai={formatRupiah(hasil.total)} tebal />
-            {hasil.lunas ? (
-              <Baris label="Pembayaran" nilai={o.metode} />
-            ) : (
-              <Baris label="DP" nilai={formatRupiah(o.dp)} />
-            )}
-            <div className="space-y-2 border-t pt-2">
-              <Baris
-                label={hasil.lunas ? "Sisa Bayar" : "Sisa Tagihan"}
-                nilai={formatRupiah(hasil.sisa)}
-                tebal
-              />
-              <Baris
-                label="Status"
-                nilai={hasil.lunas ? "LUNAS" : "BELUM LUNAS"}
-                tebal
-              />
+              {o.jenis === "tagihan" && (
+                <div className="space-y-1">
+                  <Label htmlFor="dp" className="text-xs text-muted-foreground">
+                    DP
+                  </Label>
+                  <InputRupiah id="dp" value={o.dp} onChange={o.setDp} />
+                </div>
+              )}
             </div>
-            {hasil.dpMelebihi && (
-              <p className="text-xs text-destructive">
-                DP melebihi total. Periksa lagi nominalnya.
-              </p>
-            )}
+
+            <div className="space-y-1 border-t pt-3">
+              <Baris
+                redup
+                label="Subtotal"
+                nilai={formatRupiah(hasil.subtotal)}
+              />
+              {o.ongkir > 0 && (
+                <Baris redup label="Ongkir" nilai={formatRupiah(o.ongkir)} />
+              )}
+              {hasil.lunas ? (
+                <Baris tebal label="Total" nilai={formatRupiah(hasil.total)} />
+              ) : (
+                <>
+                  <Baris redup label="Total" nilai={formatRupiah(hasil.total)} />
+                  {o.dp > 0 && (
+                    <Baris redup label="DP" nilai={formatRupiah(o.dp)} />
+                  )}
+                  <Baris
+                    tebal
+                    label="Sisa tagihan"
+                    nilai={formatRupiah(hasil.sisa)}
+                  />
+                </>
+              )}
+              {hasil.dpMelebihi && (
+                <p className="pt-1 text-xs text-destructive">
+                  DP melebihi total. Periksa lagi nominalnya.
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="sticky bottom-0 border-t bg-background/90 px-5 py-3 backdrop-blur">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs text-muted-foreground">
+              {totalPorsi} item ·{" "}
+              {o.jenis === "lunas" ? `Lunas (${o.metode})` : "Tagihan"}
+            </p>
+            <p className="text-lg font-bold leading-tight">
+              {formatRupiah(hasil.total)}
+            </p>
           </div>
-
           <Button
-            className="w-full"
-            onClick={onLihatNota}
-            disabled={o.items.length === 0}
+            size="lg"
+            className="px-5"
+            onClick={() => void simpan()}
+            disabled={menyimpan || o.items.length === 0}
           >
-            <ReceiptText className="h-4 w-4" /> Lihat Nota
+            <Save className="h-4 w-4" />
+            {menyimpan
+              ? "Menyimpan..."
+              : mengedit
+                ? "Simpan Perubahan"
+                : "Simpan Nota"}
           </Button>
-
-          <Button variant="outline" className="w-full" onClick={pesananBaru}>
-            <RotateCcw className="h-4 w-4" /> Pesanan baru
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </div>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { tanggalSekarang } from "@/lib/format";
+import type { JenisNota, MetodeBayar, NotaTersimpan } from "@/lib/tipe";
 import type { MenuItem } from "@/store/menu";
 
 export interface OrderItem {
@@ -11,10 +12,11 @@ export interface OrderItem {
   jumlah: number;
 }
 
-export type JenisNota = "lunas" | "tagihan";
-export type MetodeBayar = "Cash" | "Transfer";
-
+/** Draf pesanan yang sedang diisi (tersimpan di HP sampai nota disimpan). */
 interface OrderState {
+  editId: string | null; // terisi kalau sedang mengedit nota yang sudah tersimpan
+  nomor: number | null;
+  jam: string | null; // jam asli nota saat mengedit
   nama: string;
   tanggal: string;
   items: OrderItem[];
@@ -31,10 +33,14 @@ interface OrderState {
   hapusItem: (menuId: string) => void;
   setOngkir: (v: number) => void;
   setDp: (v: number) => void;
+  muatNota: (n: NotaTersimpan, menu: MenuItem[]) => void;
   reset: () => void;
 }
 
 const awal = () => ({
+  editId: null as string | null,
+  nomor: null as number | null,
+  jam: null as string | null,
   nama: "",
   tanggal: tanggalSekarang(),
   items: [] as OrderItem[],
@@ -87,9 +93,38 @@ export const useOrderStore = create<OrderState>()(
         set((s) => ({ items: s.items.filter((i) => i.menuId !== menuId) })),
       setOngkir: (ongkir) => set({ ongkir }),
       setDp: (dp) => set({ dp }),
+      muatNota: (n, menu) => {
+        const dipakai = new Set<string>();
+        const items = n.items.map((i, idx) => {
+          const m = menu.find(
+            (x) => x.nama === i.nama && x.harga === i.harga && !dipakai.has(x.id)
+          );
+          const menuId = m ? m.id : `lama-${idx}-${i.nama}`;
+          dipakai.add(menuId);
+          return {
+            menuId,
+            nama: i.nama,
+            harga: i.harga,
+            satuan: i.satuan,
+            jumlah: i.jumlah,
+          };
+        });
+        set({
+          editId: n.id,
+          nomor: n.nomor,
+          jam: n.jam,
+          nama: n.nama,
+          tanggal: n.tanggal,
+          items,
+          ongkir: n.ongkir,
+          dp: n.dp,
+          jenis: n.jenis,
+          metode: n.metode ?? "Cash",
+        });
+      },
       reset: () => set(awal()),
     }),
-    { name: "eatsago-pesanan" }
+    { name: "eatsago-draf" }
   )
 );
 
@@ -98,7 +133,7 @@ export const useOrderStore = create<OrderState>()(
  * Nota tagihan: sisa = total dikurangi DP.
  */
 export function hitungPesanan(
-  items: OrderItem[],
+  items: { harga: number; jumlah: number }[],
   ongkir: number,
   dp: number,
   jenis: JenisNota
