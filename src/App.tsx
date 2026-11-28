@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { Receipt, UtensilsCrossed, Settings } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import MenuPage from "@/pages/MenuPage";
+import PesananPage from "@/pages/PesananPage";
 
 const APP_NAME = "Eat.Sago";
-const APP_VERSION = "v0.2";
+const APP_VERSION = "v0.3";
 
 type TabId = "pesanan" | "menu" | "pengaturan";
 
@@ -21,33 +20,6 @@ const tabs: { id: TabId; label: string; icon: typeof Receipt }[] = [
   { id: "menu", label: "Menu", icon: UtensilsCrossed },
   { id: "pengaturan", label: "Pengaturan", icon: Settings },
 ];
-
-function PesananPage() {
-  return (
-    <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>Buat Pesanan</CardTitle>
-          <CardDescription>
-            Form pesanan, ongkir, DP, dan pratinjau nota hadir di Tahap 3 dan 4.
-          </CardDescription>
-        </CardHeader>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Pratinjau tema</CardTitle>
-          <CardDescription>Warna pink pastel, polos dan elegan.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button>Utama</Button>
-          <Button variant="secondary">Sekunder</Button>
-          <Button variant="outline">Garis</Button>
-          <Button variant="ghost">Ghost</Button>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
 
 function PengaturanPage() {
   return (
@@ -78,7 +50,7 @@ export default function App() {
       </header>
 
       <main className="flex-1 px-5 py-5 pb-28">
-        {tab === "pesanan" && <PesananPage />}
+        {tab === "pesanan" && <PesananPage onBukaMenu={() => setTab("menu")} />}
         {tab === "menu" && <MenuPage />}
         {tab === "pengaturan" && <PengaturanPage />}
       </main>

@@ -3,6 +3,22 @@ export function formatRupiah(angka: number): string {
   return "Rp " + new Intl.NumberFormat("id-ID").format(angka);
 }
 
+function dua(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+/** Tanggal hari ini (zona waktu HP) format YYYY-MM-DD */
+export function tanggalSekarang(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`;
+}
+
+/** Jam sekarang (zona waktu HP) format HH:MM */
+export function jamSekarang(): string {
+  const d = new Date();
+  return `${dua(d.getHours())}:${dua(d.getMinutes())}`;
+}
+
 /** Ambil angka saja dari teks, contoh: "Rp 15.000" -> 15000 */
 export function keAngka(teks: string): number {
   const digit = teks.replace(/\D/g, "");
