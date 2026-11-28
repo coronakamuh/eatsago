@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Clock, Minus, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Clock, Minus, Plus, ReceiptText, RotateCcw, Trash2 } from "lucide-react";
+import JamPicker from "@/components/JamPicker";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -42,8 +43,10 @@ function Baris({
 
 export default function PesananPage({
   onBukaMenu,
+  onLihatNota,
 }: {
   onBukaMenu: () => void;
+  onLihatNota: () => void;
 }) {
   const menu = useMenuStore((s) => s.items);
   const o = useOrderStore();
@@ -97,12 +100,7 @@ export default function PesananPage({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="jam">Jam</Label>
-              <Input
-                id="jam"
-                type="time"
-                value={o.jam}
-                onChange={(e) => o.setJam(e.target.value)}
-              />
+              <JamPicker id="jam" value={o.jam} onChange={o.setJam} />
             </div>
           </div>
           <Button variant="outline" size="sm" onClick={o.setSekarang}>
@@ -280,6 +278,14 @@ export default function PesananPage({
               />
             )}
           </div>
+
+          <Button
+            className="w-full"
+            onClick={onLihatNota}
+            disabled={o.items.length === 0}
+          >
+            <ReceiptText className="h-4 w-4" /> Lihat Nota
+          </Button>
 
           <Button variant="outline" className="w-full" onClick={pesananBaru}>
             <RotateCcw className="h-4 w-4" /> Pesanan baru

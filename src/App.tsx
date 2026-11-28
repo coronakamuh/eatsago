@@ -1,19 +1,16 @@
 import { useState } from "react";
 import { Receipt, UtensilsCrossed, Settings } from "lucide-react";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import MenuPage from "@/pages/MenuPage";
+import NotaPage from "@/pages/NotaPage";
+import PengaturanPage from "@/pages/PengaturanPage";
 import PesananPage from "@/pages/PesananPage";
 
 const APP_NAME = "Eat.Sago";
-const APP_VERSION = "v0.3";
+const APP_VERSION = "v0.4";
 
 type TabId = "pesanan" | "menu" | "pengaturan";
+type HalamanId = TabId | "nota";
 
 const tabs: { id: TabId; label: string; icon: typeof Receipt }[] = [
   { id: "pesanan", label: "Pesanan", icon: Receipt },
@@ -21,22 +18,10 @@ const tabs: { id: TabId; label: string; icon: typeof Receipt }[] = [
   { id: "pengaturan", label: "Pengaturan", icon: Settings },
 ];
 
-function PengaturanPage() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Pengaturan</CardTitle>
-        <CardDescription>
-          Nama toko, logo, kontak, ucapan terima kasih, dan lebar nota (bawaan 7
-          cm) hadir di Tahap 6.
-        </CardDescription>
-      </CardHeader>
-    </Card>
-  );
-}
-
 export default function App() {
-  const [tab, setTab] = useState<TabId>("pesanan");
+  const [halaman, setHalaman] = useState<HalamanId>("pesanan");
+  // Halaman nota dianggap bagian dari tab Pesanan
+  const tabAktif: TabId = halaman === "nota" ? "pesanan" : halaman;
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col">
@@ -50,9 +35,17 @@ export default function App() {
       </header>
 
       <main className="flex-1 px-5 py-5 pb-28">
-        {tab === "pesanan" && <PesananPage onBukaMenu={() => setTab("menu")} />}
-        {tab === "menu" && <MenuPage />}
-        {tab === "pengaturan" && <PengaturanPage />}
+        {halaman === "pesanan" && (
+          <PesananPage
+            onBukaMenu={() => setHalaman("menu")}
+            onLihatNota={() => setHalaman("nota")}
+          />
+        )}
+        {halaman === "nota" && (
+          <NotaPage onKembali={() => setHalaman("pesanan")} />
+        )}
+        {halaman === "menu" && <MenuPage />}
+        {halaman === "pengaturan" && <PengaturanPage />}
       </main>
 
       <nav className="fixed bottom-0 left-1/2 z-10 w-full max-w-md -translate-x-1/2 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
@@ -61,10 +54,10 @@ export default function App() {
             <li key={id}>
               <button
                 type="button"
-                onClick={() => setTab(id)}
+                onClick={() => setHalaman(id)}
                 className={cn(
                   "flex w-full flex-col items-center gap-1 py-3 text-xs transition-colors",
-                  tab === id
+                  tabAktif === id
                     ? "font-semibold text-foreground"
                     : "text-muted-foreground"
                 )}
@@ -72,7 +65,7 @@ export default function App() {
                 <span
                   className={cn(
                     "rounded-full px-4 py-1 transition-colors",
-                    tab === id && "bg-primary"
+                    tabAktif === id && "bg-primary"
                   )}
                 >
                   <Icon className="h-5 w-5" />

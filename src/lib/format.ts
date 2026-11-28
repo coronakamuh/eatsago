@@ -3,6 +3,17 @@ export function formatRupiah(angka: number): string {
   return "Rp " + new Intl.NumberFormat("id-ID").format(angka);
 }
 
+/** Angka dengan titik ribuan tanpa "Rp", contoh: 15000 -> "15.000" */
+export function formatAngka(angka: number): string {
+  return new Intl.NumberFormat("id-ID").format(angka);
+}
+
+/** "2026-11-28" -> "28-11-2026" */
+export function tanggalIndo(iso: string): string {
+  const [t, b, h] = iso.split("-");
+  return t && b && h ? `${h}-${b}-${t}` : iso;
+}
+
 function dua(n: number): string {
   return String(n).padStart(2, "0");
 }

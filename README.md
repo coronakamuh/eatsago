@@ -2,7 +2,8 @@
 
 Aplikasi web pembuat nota pesanan dessert Eat.Sago (mutiara, buah, jelly, susu, keju).
 
-- Versi saat ini: **v0.3** (Tahap 3: halaman Pesanan, item, ongkir, DP, sisa bayar)
+- Versi saat ini: **v0.4** (Tahap 4: nota struk 7 cm dengan logo, pengaturan nota, jam 24 jam)
+- v0.3: halaman Pesanan, item, ongkir, DP, sisa bayar
 - v0.2: halaman Menu, tambah/ubah/hapus menu tersimpan di HP
 - v0.1: kerangka proyek, tema pink pastel, tiga tab
 - Teknologi: Vite, React, TypeScript, Tailwind CSS, komponen gaya shadcn/ui, lucide-react
