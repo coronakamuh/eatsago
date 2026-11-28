@@ -41,6 +41,37 @@ function Baris({
   );
 }
 
+function Pilihan<T extends string>({
+  label,
+  nilai,
+  onPilih,
+  opsi,
+}: {
+  label: string;
+  nilai: T;
+  onPilih: (v: T) => void;
+  opsi: { nilai: T; teks: string }[];
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label>{label}</Label>
+      <div className="grid grid-cols-2 gap-2">
+        {opsi.map((p) => (
+          <Button
+            key={p.nilai}
+            type="button"
+            variant={nilai === p.nilai ? "default" : "outline"}
+            aria-pressed={nilai === p.nilai}
+            onClick={() => onPilih(p.nilai)}
+          >
+            {p.teks}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function PesananPage({
   onBukaMenu,
   onLihatNota,
@@ -54,7 +85,7 @@ export default function PesananPage({
   const [pilihId, setPilihId] = useState("");
   const [jumlahPilih, setJumlahPilih] = useState(1);
 
-  const hasil = hitungPesanan(o.items, o.ongkir, o.dp);
+  const hasil = hitungPesanan(o.items, o.ongkir, o.dp, o.jenis);
 
   function tambahKePesanan() {
     const m = menu.find((x) => x.id === pilihId);
@@ -232,9 +263,34 @@ export default function PesananPage({
       <Card>
         <CardHeader>
           <CardTitle>Pembayaran</CardTitle>
-          <CardDescription>Ongkir dan DP (boleh dikosongkan).</CardDescription>
+          <CardDescription>
+            Pilih jenis nota. Lunas: pilih Cash atau Transfer. Tagihan: isi DP
+            kalau ada.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <Pilihan
+            label="Jenis nota"
+            nilai={o.jenis}
+            onPilih={o.setJenis}
+            opsi={[
+              { nilai: "lunas", teks: "Lunas" },
+              { nilai: "tagihan", teks: "Tagihan" },
+            ]}
+          />
+
+          {o.jenis === "lunas" && (
+            <Pilihan
+              label="Pembayaran"
+              nilai={o.metode}
+              onPilih={o.setMetode}
+              opsi={[
+                { nilai: "Cash", teks: "Cash" },
+                { nilai: "Transfer", teks: "Transfer" },
+              ]}
+            />
+          )}
+
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="ongkir">Ongkir (Rp)</Label>
@@ -246,36 +302,45 @@ export default function PesananPage({
                 onChange={(e) => o.setOngkir(keAngka(e.target.value))}
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="dp">DP (Rp)</Label>
-              <Input
-                id="dp"
-                inputMode="numeric"
-                placeholder="0"
-                value={o.dp === 0 ? "" : String(o.dp)}
-                onChange={(e) => o.setDp(keAngka(e.target.value))}
-              />
-            </div>
+            {o.jenis === "tagihan" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="dp">DP (Rp)</Label>
+                <Input
+                  id="dp"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={o.dp === 0 ? "" : String(o.dp)}
+                  onChange={(e) => o.setDp(keAngka(e.target.value))}
+                />
+              </div>
+            )}
           </div>
 
           <div className="space-y-2 rounded-md bg-secondary p-4">
             <Baris label="Sub Total" nilai={formatRupiah(hasil.subtotal)} />
             <Baris label="Ongkir" nilai={formatRupiah(o.ongkir)} />
             <Baris label="Total" nilai={formatRupiah(hasil.total)} tebal />
-            <Baris label="DP" nilai={formatRupiah(o.dp)} />
-            <div className="border-t pt-2">
+            {hasil.lunas ? (
+              <Baris label="Pembayaran" nilai={o.metode} />
+            ) : (
+              <Baris label="DP" nilai={formatRupiah(o.dp)} />
+            )}
+            <div className="space-y-2 border-t pt-2">
               <Baris
-                label={hasil.lunas ? "Status" : "Sisa Bayar"}
-                nilai={hasil.lunas ? "LUNAS" : formatRupiah(hasil.sisa)}
+                label={hasil.lunas ? "Sisa Bayar" : "Sisa Tagihan"}
+                nilai={formatRupiah(hasil.sisa)}
+                tebal
+              />
+              <Baris
+                label="Status"
+                nilai={hasil.lunas ? "LUNAS" : "BELUM LUNAS"}
                 tebal
               />
             </div>
-            {hasil.kembali > 0 && (
-              <Baris
-                label="Kembali"
-                nilai={formatRupiah(hasil.kembali)}
-                className="text-muted-foreground"
-              />
+            {hasil.dpMelebihi && (
+              <p className="text-xs text-destructive">
+                DP melebihi total. Periksa lagi nominalnya.
+              </p>
             )}
           </div>
 

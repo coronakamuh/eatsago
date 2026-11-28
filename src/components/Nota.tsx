@@ -32,7 +32,7 @@ function Baris({
 const Nota = forwardRef<HTMLDivElement>(function Nota(_props, ref) {
   const o = useOrderStore();
   const { kepala, ucapan, lebarCm } = usePengaturanStore();
-  const h = hitungPesanan(o.items, o.ongkir, o.dp);
+  const h = hitungPesanan(o.items, o.ongkir, o.dp, o.jenis);
 
   return (
     <div
@@ -54,6 +54,9 @@ const Nota = forwardRef<HTMLDivElement>(function Nota(_props, ref) {
       </div>
 
       <div className="whitespace-pre-line pb-1 text-center">{kepala}</div>
+      <div className="pb-1 text-center font-bold">
+        {h.lunas ? "NOTA LUNAS" : "NOTA TAGIHAN"}
+      </div>
 
       <Garis char="=" />
       <div className="py-0.5">
@@ -91,13 +94,19 @@ const Nota = forwardRef<HTMLDivElement>(function Nota(_props, ref) {
         <Baris kiri="Sub Total :" kanan={formatAngka(h.subtotal)} />
         {o.ongkir > 0 && <Baris kiri="Ongkir :" kanan={formatAngka(o.ongkir)} />}
         <Baris kiri="Total :" kanan={formatAngka(h.total)} tebal />
-        {o.dp > 0 && <Baris kiri="DP :" kanan={formatAngka(o.dp)} />}
         {h.lunas ? (
-          <Baris kiri="Status :" kanan="LUNAS" tebal />
+          <>
+            <Baris kiri="Pembayaran :" kanan={o.metode} />
+            <Baris kiri="Sisa Bayar :" kanan={formatAngka(0)} />
+            <Baris kiri="Status :" kanan="LUNAS" tebal />
+          </>
         ) : (
-          <Baris kiri="Sisa Bayar :" kanan={formatAngka(h.sisa)} tebal />
+          <>
+            {o.dp > 0 && <Baris kiri="DP :" kanan={formatAngka(o.dp)} />}
+            <Baris kiri="Sisa Tagihan :" kanan={formatAngka(h.sisa)} tebal />
+            <Baris kiri="Status :" kanan="BELUM LUNAS" tebal />
+          </>
         )}
-        {h.kembali > 0 && <Baris kiri="Kembali :" kanan={formatAngka(h.kembali)} />}
       </div>
       <Garis char="=" />
 

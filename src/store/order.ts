@@ -11,6 +11,9 @@ export interface OrderItem {
   jumlah: number;
 }
 
+export type JenisNota = "lunas" | "tagihan";
+export type MetodeBayar = "Cash" | "Transfer";
+
 interface OrderState {
   nama: string;
   tanggal: string;
@@ -18,6 +21,10 @@ interface OrderState {
   items: OrderItem[];
   ongkir: number;
   dp: number;
+  jenis: JenisNota;
+  metode: MetodeBayar;
+  setJenis: (v: JenisNota) => void;
+  setMetode: (v: MetodeBayar) => void;
   setNama: (v: string) => void;
   setTanggal: (v: string) => void;
   setJam: (v: string) => void;
@@ -37,12 +44,16 @@ const awal = () => ({
   items: [] as OrderItem[],
   ongkir: 0,
   dp: 0,
+  jenis: "lunas" as JenisNota,
+  metode: "Cash" as MetodeBayar,
 });
 
 export const useOrderStore = create<OrderState>()(
   persist(
     (set) => ({
       ...awal(),
+      setJenis: (jenis) => set({ jenis }),
+      setMetode: (metode) => set({ metode }),
       setNama: (nama) => set({ nama }),
       setTanggal: (tanggal) => set({ tanggal }),
       setJam: (jam) => set({ jam }),
@@ -89,14 +100,24 @@ export const useOrderStore = create<OrderState>()(
   )
 );
 
-export function hitungPesanan(items: OrderItem[], ongkir: number, dp: number) {
+/**
+ * Nota lunas: seluruh total sudah dibayar, sisa selalu 0 (DP tidak dipakai).
+ * Nota tagihan: sisa = total dikurangi DP.
+ */
+export function hitungPesanan(
+  items: OrderItem[],
+  ongkir: number,
+  dp: number,
+  jenis: JenisNota
+) {
   const subtotal = items.reduce((t, i) => t + i.harga * i.jumlah, 0);
   const total = subtotal + ongkir;
+  const lunas = jenis === "lunas";
   return {
     subtotal,
     total,
-    sisa: Math.max(total - dp, 0),
-    kembali: Math.max(dp - total, 0),
-    lunas: total > 0 && dp >= total,
+    lunas,
+    sisa: lunas ? 0 : Math.max(total - dp, 0),
+    dpMelebihi: !lunas && dp > total,
   };
 }

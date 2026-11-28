@@ -7,7 +7,7 @@ import PengaturanPage from "@/pages/PengaturanPage";
 import PesananPage from "@/pages/PesananPage";
 
 const APP_NAME = "Eat.Sago";
-const APP_VERSION = "v0.5";
+const APP_VERSION = "v0.6";
 
 type TabId = "pesanan" | "menu" | "pengaturan";
 type HalamanId = TabId | "nota";

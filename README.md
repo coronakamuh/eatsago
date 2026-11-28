@@ -2,7 +2,8 @@
 
 Aplikasi web pembuat nota pesanan dessert Eat.Sago (mutiara, buah, jelly, susu, keju).
 
-- Versi saat ini: **v0.5** (Tahap 5: unduh nota PNG dan PDF, tombol bagikan)
+- Versi saat ini: **v0.6** (nota dua jenis: Lunas dengan Cash/Transfer, dan Tagihan dengan DP)
+- v0.5: unduh nota PNG dan PDF, tombol bagikan
 - v0.4: nota struk 7 cm dengan logo, pengaturan nota, jam 24 jam
 - v0.3: halaman Pesanan, item, ongkir, DP, sisa bayar
 - v0.2: halaman Menu, tambah/ubah/hapus menu tersimpan di HP
