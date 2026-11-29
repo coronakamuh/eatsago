@@ -66,7 +66,11 @@ const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
         <img
           src={`${import.meta.env.BASE_URL}logo.png`}
           alt="eat.sago"
-          style={{ width: "55%", marginBottom: "-1.6%" }}
+          style={{
+            width: "55%",
+            marginBottom: "-1.6%",
+            filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.3))",
+          }}
         />
       </div>
 
@@ -134,7 +138,7 @@ const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
         ) : (
           <>
             {data.dp > 0 && <Baris kiri="DP :" kanan={formatAngka(data.dp)} />}
-            <Baris kiri="Sisa Tagihan :" kanan={formatAngka(h.sisa)} tebal />
+            <Baris kiri="Sisa :" kanan={formatAngka(h.sisa)} tebal />
             <Baris kiri="Status :" kanan="BELUM LUNAS" tebal />
           </>
         )}

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Minus, Plus, RotateCcw, Save } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, ChevronDown, Minus, Plus, RotateCcw, Save } from "lucide-react";
 import { toast } from "sonner";
 import { useKonfirmasi } from "@/components/konfirmasi";
 import TanggalPicker from "@/components/TanggalPicker";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { InputRupiah } from "@/components/ui/input-rupiah";
 import { Label } from "@/components/ui/label";
 import { Segmen } from "@/components/ui/segmen";
+import { Sheet } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatRupiah, jamWib } from "@/lib/format";
 import { simpanNota, type PayloadNota } from "@/lib/nota";
@@ -43,6 +44,36 @@ function Baris({
   );
 }
 
+/** Kolom jumlah: bisa diketik langsung. Kosong atau 0 saat selesai mengetik kembali ke jumlah semula. */
+function JumlahInput({
+  nilai,
+  nama,
+  onUbah,
+}: {
+  nilai: number;
+  nama: string;
+  onUbah: (n: number) => void;
+}) {
+  const [teks, setTeks] = useState(String(nilai));
+  useEffect(() => setTeks(String(nilai)), [nilai]);
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      aria-label={`Jumlah ${nama}`}
+      value={teks}
+      onChange={(e) => {
+        const d = e.target.value.replace(/\D/g, "").slice(0, 4);
+        setTeks(d);
+        if (d && Number(d) > 0) onUbah(Number(d));
+      }}
+      onBlur={() => setTeks(String(nilai))}
+      onFocus={(e) => e.target.select()}
+      className="h-9 w-12 rounded-lg border border-input bg-background text-center text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    />
+  );
+}
+
 export default function PesananPage({
   onBukaMenu,
   onTersimpan,
@@ -54,26 +85,13 @@ export default function PesananPage({
   const o = useOrderStore();
   const konfirmasi = useKonfirmasi();
   const [menyimpan, setMenyimpan] = useState(false);
+  const [pilihBuka, setPilihBuka] = useState(false);
 
   const hasil = hitungPesanan(o.items, o.ongkir, o.dp, o.jenis);
   const totalPorsi = o.items.reduce((t, i) => t + i.jumlah, 0);
   const mengedit = o.editId !== null;
   const kembali = o.jenis === "lunas" ? hitungKembali(hasil.total, o.uang) : 0;
   const uangKurang = o.jenis === "lunas" && o.uang > 0 && o.uang < hasil.total;
-
-  // Semua menu, ditambah item pesanan yang menunya sudah dihapus dari daftar
-  const baris = [
-    ...menu.map((m) => ({
-      menu: m,
-      jumlah: o.items.find((i) => i.menuId === m.id)?.jumlah ?? 0,
-    })),
-    ...o.items
-      .filter((i) => !menu.some((m) => m.id === i.menuId))
-      .map((i) => ({
-        menu: { id: i.menuId, nama: i.nama, harga: i.harga, satuan: i.satuan },
-        jumlah: i.jumlah,
-      })),
-  ];
 
   async function kosongkan() {
     const ya = await konfirmasi({
@@ -160,53 +178,56 @@ export default function PesananPage({
         </div>
 
         <Card className="overflow-hidden">
-          <div className="flex items-baseline justify-between px-4 pb-2 pt-4">
-            <h3 className="text-sm font-semibold">Pilih menu</h3>
-            {totalPorsi > 0 && (
-              <span className="text-xs text-muted-foreground">
-                {totalPorsi} item dipilih
-              </span>
+          <div className="space-y-2 p-4">
+            <div className="flex items-baseline justify-between">
+              <h3 className="text-sm font-semibold">Menu</h3>
+              {totalPorsi > 0 && (
+                <span className="text-xs text-muted-foreground">
+                  {totalPorsi} item dipilih
+                </span>
+              )}
+            </div>
+            {status === "memuat" || status === "belum" ? (
+              <Skeleton className="h-11" />
+            ) : status === "gagal" ? (
+              <div className="space-y-2">
+                <p className="text-sm text-destructive">
+                  Menu gagal dimuat: {galat}
+                </p>
+                <Button variant="outline" size="sm" onClick={() => void muat()}>
+                  Coba lagi
+                </Button>
+              </div>
+            ) : menu.length === 0 ? (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">
+                  Belum ada menu. Tambahkan menu dulu di halaman Menu.
+                </p>
+                <Button variant="outline" size="sm" onClick={onBukaMenu}>
+                  Buka halaman Menu
+                </Button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setPilihBuka(true)}
+                className="flex h-11 w-full items-center justify-between rounded-xl border border-input bg-background px-3 text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Pilih menu
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              </button>
             )}
           </div>
 
-          {status === "memuat" || status === "belum" ? (
-            <div className="space-y-2 p-4 pt-1">
-              <Skeleton className="h-14" />
-              <Skeleton className="h-14" />
-              <Skeleton className="h-14" />
-            </div>
-          ) : status === "gagal" ? (
-            <div className="space-y-2 px-4 pb-4">
-              <p className="text-sm text-destructive">
-                Menu gagal dimuat: {galat}
-              </p>
-              <Button variant="outline" size="sm" onClick={() => void muat()}>
-                Coba lagi
-              </Button>
-            </div>
-          ) : baris.length === 0 ? (
-            <div className="space-y-2 px-4 pb-4">
-              <p className="text-sm text-muted-foreground">
-                Belum ada menu. Tambahkan menu dulu di halaman Menu.
-              </p>
-              <Button variant="outline" size="sm" onClick={onBukaMenu}>
-                Buka halaman Menu
-              </Button>
-            </div>
-          ) : (
+          {o.items.length > 0 && (
             <ul className="divide-y border-t">
-              {baris.map(({ menu: m, jumlah }) => (
-                <li
-                  key={m.id}
-                  className={cn(
-                    "flex items-center gap-3 px-4 py-3 transition-colors",
-                    jumlah > 0 && "bg-secondary"
-                  )}
-                >
+              {o.items.map((i) => (
+                <li key={i.menuId} className="flex items-center gap-3 px-4 py-2.5">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{m.nama}</p>
+                    <p className="truncate text-sm font-medium">{i.nama}</p>
                     <p className="text-xs text-muted-foreground">
-                      {formatRupiah(m.harga)} / {m.satuan}
+                      {formatRupiah(i.harga)} / {i.satuan}
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
@@ -214,20 +235,21 @@ export default function PesananPage({
                       variant="outline"
                       size="icon"
                       className="h-9 w-9"
-                      aria-label={`Kurangi ${m.nama}`}
-                      disabled={jumlah === 0}
-                      onClick={() => o.ubahJumlah(m.id, -1)}
+                      aria-label={`Kurangi ${i.nama}`}
+                      onClick={() => o.ubahJumlah(i.menuId, -1)}
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
-                    <span className="w-8 text-center text-sm font-semibold">
-                      {jumlah}
-                    </span>
+                    <JumlahInput
+                      nilai={i.jumlah}
+                      nama={i.nama}
+                      onUbah={(n) => o.setJumlah(i.menuId, n)}
+                    />
                     <Button
                       size="icon"
                       className="h-9 w-9"
-                      aria-label={`Tambah ${m.nama}`}
-                      onClick={() => o.tambahItem(m, 1)}
+                      aria-label={`Tambah ${i.nama}`}
+                      onClick={() => o.ubahJumlah(i.menuId, 1)}
                     >
                       <Plus className="h-4 w-4" />
                     </Button>
@@ -237,6 +259,34 @@ export default function PesananPage({
             </ul>
           )}
         </Card>
+
+        <Sheet open={pilihBuka} onClose={() => setPilihBuka(false)} judul="Pilih menu">
+          <ul className="-mx-2 space-y-1">
+            {menu.map((m) => {
+              const dipilih = o.items.some((i) => i.menuId === m.id);
+              return (
+                <li key={m.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      o.tambahItem(m, 1);
+                      setPilihBuka(false);
+                    }}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">{m.nama}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {formatRupiah(m.harga)} / {m.satuan}
+                      </span>
+                    </span>
+                    {dipilih && <Check className="h-4 w-4 shrink-0 text-brand" aria-label="Sudah dipilih" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Sheet>
 
         <Card>
           <CardContent className="grid grid-cols-[1fr_1.1fr] gap-3 p-4">

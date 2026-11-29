@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Segmen } from "@/components/ui/segmen";
@@ -15,7 +15,7 @@ import { geser, hitungRekap, rentang, type Periode } from "@/lib/rekap";
 import { pesanGalat } from "@/lib/supabase";
 import type { NotaTersimpan } from "@/lib/tipe";
 
-const HALAMAN = 25;
+const HALAMAN = 10; // jumlah hari per halaman
 
 function Statistik({ judul, nilai }: { judul: string; nilai: string }) {
   return (
@@ -26,12 +26,11 @@ function Statistik({ judul, nilai }: { judul: string; nilai: string }) {
   );
 }
 
-interface Baris {
-  kunci: string;
+interface Grup {
   tanggal: string;
-  nama: string;
+  item: { nama: string; harga: number; qty: number }[];
   qty: number;
-  harga: number;
+  total: number;
 }
 
 export default function RekapPage() {
@@ -64,32 +63,38 @@ export default function RekapPage() {
 
   const r = useMemo(() => (data ? hitungRekap(data) : null), [data]);
 
-  // Satu baris tabel = satu item pada satu nota
-  const baris = useMemo<Baris[]>(() => {
+  // Satu grup = satu tanggal; item yang sama pada hari itu digabung
+  const grup = useMemo<Grup[]>(() => {
     if (!data) return [];
-    const hasil: Baris[] = [];
+    const peta = new Map<string, Map<string, { nama: string; harga: number; qty: number }>>();
     for (const n of data) {
-      n.items.forEach((i, idx) =>
-        hasil.push({
-          kunci: `${n.id}-${idx}`,
-          tanggal: n.tanggal,
-          nama: i.nama,
-          qty: i.jumlah,
-          harga: i.harga,
-        })
-      );
+      const hari = peta.get(n.tanggal) ?? new Map();
+      for (const i of n.items) {
+        const k = `${i.nama}|${i.harga}`;
+        const ada = hari.get(k) ?? { nama: i.nama, harga: i.harga, qty: 0 };
+        ada.qty += i.jumlah;
+        hari.set(k, ada);
+      }
+      peta.set(n.tanggal, hari);
     }
+    const hasil: Grup[] = [...peta.entries()].map(([tanggal, h]) => {
+      const item = [...h.values()];
+      return {
+        tanggal,
+        item,
+        qty: item.reduce((t, i) => t + i.qty, 0),
+        total: item.reduce((t, i) => t + i.qty * i.harga, 0),
+      };
+    });
     hasil.sort((a, b) =>
-      terbaruDulu
-        ? b.tanggal.localeCompare(a.tanggal)
-        : a.tanggal.localeCompare(b.tanggal)
+      terbaruDulu ? b.tanggal.localeCompare(a.tanggal) : a.tanggal.localeCompare(b.tanggal)
     );
     return hasil;
   }, [data, terbaruDulu]);
 
   const ongkir = data ? data.reduce((t, n) => t + n.ongkir, 0) : 0;
-  const totalQty = baris.reduce((t, b) => t + b.qty, 0);
-  const terlihat = baris.slice(0, tampil);
+  const totalQty = grup.reduce((t, g) => t + g.qty, 0);
+  const terlihat = grup.slice(0, tampil);
   const Panah = terbaruDulu ? ArrowDown : ArrowUp;
 
   return (
@@ -186,82 +191,83 @@ export default function RekapPage() {
                 Rincian penjualan
               </h3>
               <p className="text-xs text-muted-foreground" role="status">
-                {baris.length === 0
+                {grup.length === 0
                   ? "Tidak ada item"
-                  : `1–${terlihat.length} dari ${baris.length} item`}
+                  : `1–${terlihat.length} dari ${grup.length} hari`}
               </p>
             </div>
 
-            {baris.length === 0 ? (
+            {grup.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-input py-8 text-center text-sm text-muted-foreground">
                 Nota pada periode ini belum berisi item.
               </div>
             ) : (
               <div className="overflow-hidden rounded-2xl border bg-card">
                 <table className="w-full table-fixed border-collapse text-[13px]">
-                  <caption className="sr-only">
-                    Rincian item terjual, {label}
-                  </caption>
+                  <caption className="sr-only">Rincian item terjual per hari, {label}</caption>
                   <colgroup>
-                    <col className="w-9" />
+                    <col className="w-[3.75rem]" />
                     <col />
-                    <col className="w-10" />
-                    <col className="w-[4.25rem]" />
-                    <col className="w-[4.75rem]" />
+                    <col className="w-9" />
+                    <col className="w-[3.75rem]" />
+                    <col className="w-[4.5rem]" />
                   </colgroup>
                   <thead className="bg-muted text-left">
                     <tr className="text-xs font-semibold">
-                      <th scope="col" className="py-2 pl-3 pr-1">
-                        No
-                      </th>
                       <th
                         scope="col"
-                        className="px-1 py-2"
+                        className="py-2 pl-3 pr-1"
                         aria-sort={terbaruDulu ? "descending" : "ascending"}
                       >
                         <button
                           type="button"
                           onClick={() => setTerbaruDulu((v) => !v)}
                           className="inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          aria-label={`Tgl, urut ${terbaruDulu ? "terbaru dulu" : "terlama dulu"}. Klik untuk membalik`}
+                          aria-label={`Tanggal, urut ${terbaruDulu ? "terbaru dulu" : "terlama dulu"}. Klik untuk membalik`}
                         >
-                          Tgl
+                          <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                           <Panah className="h-3 w-3" aria-hidden="true" />
                         </button>
                       </th>
-                      <th scope="col" className="px-1 py-2 text-right">
-                        Qty
-                      </th>
-                      <th scope="col" className="px-1 py-2 text-right">
-                        Harga
-                      </th>
-                      <th scope="col" className="py-2 pl-1 pr-3 text-right">
-                        Total
-                      </th>
+                      <th scope="col" className="px-1 py-2">Item</th>
+                      <th scope="col" className="px-1 py-2 text-right">Qty</th>
+                      <th scope="col" className="px-1 py-2 text-right">Harga</th>
+                      <th scope="col" className="py-2 pl-1 pr-3 text-right">Total</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {terlihat.map((b, idx) => (
-                      <tr key={b.kunci} className="border-t border-dashed align-top">
-                        <td className="py-2 pl-3 pr-1 text-muted-foreground">
-                          {idx + 1}
-                        </td>
-                        <td className="px-1 py-2">
-                          <span className="block">{tanggalPendek(b.tanggal)}</span>
-                          <span className="block break-words text-xs text-muted-foreground">
-                            {b.nama}
-                          </span>
-                        </td>
-                        <td className="px-1 py-2 text-right tabular-nums">{b.qty}</td>
-                        <td className="px-1 py-2 text-right tabular-nums">
-                          {formatAngka(b.harga)}
-                        </td>
-                        <td className="py-2 pl-1 pr-3 text-right font-semibold tabular-nums">
-                          {formatAngka(b.qty * b.harga)}
+                  {terlihat.map((g) => (
+                    <tbody key={g.tanggal} className="border-t">
+                      {g.item.map((b, idx) => (
+                        <tr key={`${b.nama}|${b.harga}`} className="align-top">
+                          {idx === 0 && (
+                            <th
+                              scope="rowgroup"
+                              rowSpan={g.item.length + 1}
+                              className="border-r border-dashed py-2 pl-3 pr-1 text-left align-top text-xs font-semibold"
+                            >
+                              {tanggalPendek(g.tanggal)}
+                            </th>
+                          )}
+                          <td className="break-words px-1 pt-2">{b.nama}</td>
+                          <td className="px-1 pt-2 text-right tabular-nums">{b.qty}</td>
+                          <td className="px-1 pt-2 text-right tabular-nums">
+                            {formatAngka(b.harga)}
+                          </td>
+                          <td className="pl-1 pr-3 pt-2 text-right tabular-nums">
+                            {formatAngka(b.qty * b.harga)}
+                          </td>
+                        </tr>
+                      ))}
+                      <tr className="font-semibold">
+                        <td className="px-1 py-2 text-xs text-muted-foreground">Jumlah hari ini</td>
+                        <td className="px-1 py-2 text-right tabular-nums">{g.qty}</td>
+                        <td />
+                        <td className="py-2 pl-1 pr-3 text-right tabular-nums">
+                          {formatAngka(g.total)}
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
+                    </tbody>
+                  ))}
                   <tfoot className="bg-muted/60 text-[13px]">
                     {ongkir > 0 && (
                       <tr className="border-t">
@@ -288,13 +294,13 @@ export default function RekapPage() {
               </div>
             )}
 
-            {terlihat.length < baris.length && (
+            {terlihat.length < grup.length && (
               <Button
                 variant="outline"
                 className="w-full"
                 onClick={() => setTampil((n) => n + HALAMAN)}
               >
-                Tampilkan {Math.min(HALAMAN, baris.length - terlihat.length)} item lagi
+                Tampilkan {Math.min(HALAMAN, grup.length - terlihat.length)} hari lagi
               </Button>
             )}
           </section>

@@ -31,6 +31,7 @@ interface OrderState {
   setTanggal: (v: string) => void;
   tambahItem: (menu: MenuItem, jumlah: number) => void;
   ubahJumlah: (menuId: string, delta: number) => void;
+  setJumlah: (menuId: string, jumlah: number) => void;
   hapusItem: (menuId: string) => void;
   setOngkir: (v: number) => void;
   setDp: (v: number) => void;
@@ -90,6 +91,12 @@ export const useOrderStore = create<OrderState>()(
             .map((i) =>
               i.menuId === menuId ? { ...i, jumlah: i.jumlah + delta } : i
             )
+            .filter((i) => i.jumlah > 0),
+        })),
+      setJumlah: (menuId, jumlah) =>
+        set((s) => ({
+          items: s.items
+            .map((i) => (i.menuId === menuId ? { ...i, jumlah } : i))
             .filter((i) => i.jumlah > 0),
         })),
       hapusItem: (menuId) =>
