@@ -78,7 +78,7 @@ export function tanggalNota(iso: string): string {
   return `${hari}, ${dua(h)}-${NAMA_BULAN_SINGKAT[b - 1]}-${String(t).slice(-2)}`;
 }
 
-/** Huruf pertama tiap kata jadi kapital, sisanya kecil: "es campur" -> "Es Campur" */
+/** Huruf pertama tiap kata jadi kapital; huruf kapital yang sudah ada dibiarkan: "es campur QQ" -> "Es Campur QQ" */
 export function kapital(teks: string): string {
-  return teks.toLowerCase().replace(/(^|[\s(\-/])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
+  return teks.replace(/(^|[\s(\-/])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
 }
