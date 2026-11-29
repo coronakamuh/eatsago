@@ -19,7 +19,7 @@ import { useOrderStore } from "@/store/order";
 import { usePengaturanStore } from "@/store/pengaturan";
 
 const APP_NAME = "Eat.Sago";
-const APP_VERSION = "v0.10.2";
+const APP_VERSION = "v0.10.3";
 
 type TabId = "pesanan" | "riwayat" | "rekap" | "menu" | "pengaturan";
 
@@ -72,7 +72,7 @@ export default function App() {
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt={APP_NAME}
-            className="h-9 w-auto"
+            className="h-9 w-auto drop-shadow-[0_2px_3px_hsl(340_45%_50%/0.35)]"
           />
         </h1>
         <span className="text-xs tracking-wide text-muted-foreground">

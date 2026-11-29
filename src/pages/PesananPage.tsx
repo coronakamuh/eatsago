@@ -242,11 +242,10 @@ export default function PesananPage({
           <CardContent className="grid grid-cols-[1fr_1.1fr] gap-3 p-4">
             <div className="space-y-1">
               <Label htmlFor="pelanggan" className="text-xs text-muted-foreground">
-                Nama pelanggan
+                Customer
               </Label>
               <Input
                 id="pelanggan"
-                placeholder="Contoh: Budi"
                 value={o.nama}
                 onChange={(e) => o.setNama(e.target.value)}
               />
@@ -267,23 +266,21 @@ export default function PesananPage({
         <Card>
           <CardContent className="space-y-3 p-4">
             <Segmen
-              nilai={o.jenis}
-              onPilih={o.setJenis}
+              nilai={o.jenis === "tagihan" ? "tagihan" : o.metode}
+              onPilih={(v) => {
+                if (v === "tagihan") {
+                  o.setJenis("tagihan");
+                } else {
+                  o.setJenis("lunas");
+                  o.setMetode(v);
+                }
+              }}
               opsi={[
-                { nilai: "lunas", teks: "Lunas" },
+                { nilai: "Cash", teks: "Lunas Cash" },
+                { nilai: "Transfer", teks: "Lunas Transfer" },
                 { nilai: "tagihan", teks: "Tagihan" },
               ]}
             />
-            {o.jenis === "lunas" && (
-              <Segmen
-                nilai={o.metode}
-                onPilih={o.setMetode}
-                opsi={[
-                  { nilai: "Cash", teks: "Cash" },
-                  { nilai: "Transfer", teks: "Transfer" },
-                ]}
-              />
-            )}
 
             <div
               className={cn(
