@@ -1,8 +1,6 @@
 import { useRef, useState } from "react";
 import {
   ArrowLeft,
-  FileDown,
-  Image as GambarIcon,
   Pencil,
   Share2,
   Trash2,
@@ -14,7 +12,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   bagikan,
-  buatPdf,
   buatPng,
   dataUrlKeBlob,
   namaFile,
@@ -24,7 +21,7 @@ import { hapusNota } from "@/lib/nota";
 import { pesanGalat } from "@/lib/supabase";
 import type { NotaTersimpan } from "@/lib/tipe";
 
-type Aksi = "png" | "pdf" | "bagikan";
+type Aksi = "bagikan";
 
 export default function NotaPage({
   nota,
@@ -52,25 +49,17 @@ export default function NotaPage({
       const dasar = namaFile(nota.nama, nota.tanggal);
       const dataUrl = await buatPng(node);
 
-      if (aksi === "png") {
+      const hasil = await bagikan(
+        await dataUrlKeBlob(dataUrl),
+        `${dasar}.png`,
+        "image/png"
+      );
+      if (hasil === "tidak-didukung") {
+        // Perangkat tanpa menu bagikan (mis. komputer): simpan sebagai gambar
         unduh(await dataUrlKeBlob(dataUrl), `${dasar}.png`);
-        toast.success("Gambar nota diunduh");
-      } else if (aksi === "pdf") {
-        unduh(await buatPdf(node, dataUrl), `${dasar}.pdf`);
-        toast.success("PDF nota diunduh");
-      } else {
-        const hasil = await bagikan(
-          await dataUrlKeBlob(dataUrl),
-          `${dasar}.png`,
-          "image/png"
-        );
-        if (hasil === "tidak-didukung") {
-          toast.error("Menu bagikan tidak didukung di perangkat ini", {
-            description: "Pakai tombol Unduh Gambar.",
-          });
-        } else if (hasil === "ok") {
-          toast.success("Nota dibagikan");
-        }
+        toast.success("Gambar nota disimpan");
+      } else if (hasil === "ok") {
+        toast.success("Nota dibagikan");
       }
     } catch {
       toast.error("Gagal membuat nota. Coba lagi.");
@@ -128,24 +117,6 @@ export default function NotaPage({
           <Share2 className="h-4 w-4" />
           {sibuk === "bagikan" ? "Menyiapkan..." : "Bagikan / Simpan ke Foto"}
         </Button>
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => void jalankan("png")}
-            disabled={sibuk !== null}
-          >
-            <GambarIcon className="h-4 w-4" />
-            {sibuk === "png" ? "Menyiapkan..." : "Unduh Gambar"}
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => void jalankan("pdf")}
-            disabled={sibuk !== null}
-          >
-            <FileDown className="h-4 w-4" />
-            {sibuk === "pdf" ? "Menyiapkan..." : "Unduh PDF"}
-          </Button>
-        </div>
         <div className="grid grid-cols-2 gap-2 pt-1">
           <Button variant="outline" onClick={() => onEdit(nota)}>
             <Pencil className="h-4 w-4" /> Edit

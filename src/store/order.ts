@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { tanggalSekarang } from "@/lib/format";
+import { kapital, tanggalSekarang } from "@/lib/format";
 import type { JenisNota, MetodeBayar, NotaTersimpan } from "@/lib/tipe";
 import type { MenuItem } from "@/store/menu";
 
@@ -108,13 +108,13 @@ export const useOrderStore = create<OrderState>()(
         const dipakai = new Set<string>();
         const items = n.items.map((i, idx) => {
           const m = menu.find(
-            (x) => x.nama === i.nama && x.harga === i.harga && !dipakai.has(x.id)
+            (x) => x.nama === kapital(i.nama) && x.harga === i.harga && !dipakai.has(x.id)
           );
           const menuId = m ? m.id : `lama-${idx}-${i.nama}`;
           dipakai.add(menuId);
           return {
             menuId,
-            nama: i.nama,
+            nama: kapital(i.nama),
             harga: i.harga,
             satuan: i.satuan,
             jumlah: i.jumlah,
@@ -124,7 +124,7 @@ export const useOrderStore = create<OrderState>()(
           editId: n.id,
           nomor: n.nomor,
           jam: n.jam,
-          nama: n.nama,
+          nama: kapital(n.nama),
           tanggal: n.tanggal,
           items,
           ongkir: n.ongkir,

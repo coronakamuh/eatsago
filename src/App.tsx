@@ -19,7 +19,7 @@ import { useOrderStore } from "@/store/order";
 import { usePengaturanStore } from "@/store/pengaturan";
 
 const APP_NAME = "Eat.Sago";
-const APP_VERSION = "v0.11.0";
+const APP_VERSION = "v0.11.1";
 
 type TabId = "pesanan" | "riwayat" | "rekap" | "menu" | "pengaturan";
 
@@ -67,7 +67,8 @@ export default function App() {
 
   return (
     <div className="mx-auto flex h-[100dvh] max-w-md flex-col">
-      <header className="flex shrink-0 items-center justify-between border-b border-border/70 px-5 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+      <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-border/70 px-5 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+        <span aria-hidden="true" />
         <h1 className="m-0">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
@@ -75,7 +76,7 @@ export default function App() {
             className="h-9 w-auto drop-shadow-[0_2px_3px_hsl(340_45%_50%/0.35)]"
           />
         </h1>
-        <span className="text-xs tracking-wide text-muted-foreground">
+        <span className="justify-self-end text-xs tracking-wide text-muted-foreground">
           {APP_VERSION}
         </span>
       </header>

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { InputRupiah } from "@/components/ui/input-rupiah";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, kapital } from "@/lib/format";
 import { pesanGalat } from "@/lib/supabase";
 import { useMenuStore } from "@/store/menu";
 
@@ -35,7 +35,7 @@ export default function MenuPage() {
   async function simpan() {
     if (!bisaSimpan) return;
     const data = {
-      nama: nama.trim(),
+      nama: kapital(nama.trim()),
       harga,
       satuan: satuan.trim() || "Pcs",
     };
@@ -83,9 +83,6 @@ export default function MenuPage() {
     <div className="space-y-4">
       <div>
         <h2 className="font-display text-xl font-bold leading-tight">Daftar Menu</h2>
-        <p className="text-xs text-muted-foreground">
-          Tersimpan di database, sama di semua HP.
-        </p>
       </div>
 
       <Card>

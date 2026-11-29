@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import IkonWhatsApp from "@/components/IkonWhatsApp";
-import { formatAngka, tanggalNota } from "@/lib/format";
+import { formatAngka, kapital, tanggalNota } from "@/lib/format";
 import { uraiKepala } from "@/lib/kepala";
 import type { NotaData } from "@/lib/tipe";
 import { hitungKembali, hitungPesanan } from "@/store/order";
@@ -96,7 +96,7 @@ const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
         </div>
         <div className="flex">
           <span className="w-16 shrink-0">Cust</span>
-          <span className="break-words">: {data.nama || "-"}</span>
+          <span className="break-words">: {data.nama ? kapital(data.nama) : "-"}</span>
         </div>
       </div>
       <Garis char="=" />
@@ -105,7 +105,7 @@ const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
         {data.items.map((i, idx) => (
           <div key={idx}>
             <div className="break-words">
-              {i.nama} ({i.satuan})
+              {kapital(i.nama)} ({i.satuan})
             </div>
             <Baris
               kiri={`  ${i.jumlah} x @ ${formatAngka(i.harga)}`}

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { kapital } from "@/lib/format";
 import { pesanGalat, supabase } from "@/lib/supabase";
 
 export interface MenuItem {
@@ -54,7 +55,7 @@ async function ambil(): Promise<MenuItem[]> {
     .select(KOLOM)
     .order("dibuat", { ascending: true });
   if (error) throw error;
-  return (data ?? []) as MenuItem[];
+  return ((data ?? []) as MenuItem[]).map((m) => ({ ...m, nama: kapital(m.nama) }));
 }
 
 export const useMenuStore = create<MenuState>()((set, get) => ({
@@ -89,14 +90,17 @@ export const useMenuStore = create<MenuState>()((set, get) => ({
   tambah: async (d) => {
     const { data, error } = await supabase
       .from("es_menu")
-      .insert(d)
+      .insert({ ...d, nama: kapital(d.nama) })
       .select(KOLOM)
       .single();
     if (error) throw error;
-    set((s) => ({ items: [...s.items, data as MenuItem] }));
+    set((s) => ({
+      items: [...s.items, { ...(data as MenuItem), nama: kapital((data as MenuItem).nama) }],
+    }));
   },
 
   ubah: async (id, d) => {
+    d = { ...d, nama: kapital(d.nama) };
     const { error } = await supabase.from("es_menu").update(d).eq("id", id);
     if (error) throw error;
     set((s) => ({

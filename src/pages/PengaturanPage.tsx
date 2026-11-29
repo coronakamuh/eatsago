@@ -92,9 +92,6 @@ export default function PengaturanPage() {
     <div className="space-y-4">
       <div>
         <h2 className="font-display text-xl font-bold leading-tight">Pengaturan Nota</h2>
-        <p className="text-xs text-muted-foreground">
-          Tersimpan di database, sama di semua HP.
-        </p>
       </div>
 
       <Card>

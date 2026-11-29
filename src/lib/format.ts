@@ -77,3 +77,8 @@ export function tanggalNota(iso: string): string {
   const hari = NAMA_HARI[new Date(Date.UTC(t, b - 1, h)).getUTCDay()];
   return `${hari}, ${dua(h)}-${NAMA_BULAN_SINGKAT[b - 1]}-${String(t).slice(-2)}`;
 }
+
+/** Huruf pertama tiap kata jadi kapital, sisanya kecil: "es campur" -> "Es Campur" */
+export function kapital(teks: string): string {
+  return teks.toLowerCase().replace(/(^|[\s(\-/])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
+}

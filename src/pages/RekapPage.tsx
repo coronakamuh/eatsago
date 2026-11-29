@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   formatAngka,
   formatRupiah,
+  kapital,
   tanggalPendek,
   tanggalSekarang,
 } from "@/lib/format";
@@ -70,8 +71,9 @@ export default function RekapPage() {
     for (const n of data) {
       const hari = peta.get(n.tanggal) ?? new Map();
       for (const i of n.items) {
-        const k = `${i.nama}|${i.harga}`;
-        const ada = hari.get(k) ?? { nama: i.nama, harga: i.harga, qty: 0 };
+        const nm = kapital(i.nama);
+        const k = `${nm}|${i.harga}`;
+        const ada = hari.get(k) ?? { nama: nm, harga: i.harga, qty: 0 };
         ada.qty += i.jumlah;
         hari.set(k, ada);
       }

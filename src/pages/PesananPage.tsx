@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Segmen } from "@/components/ui/segmen";
 import { Sheet } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatRupiah, jamWib } from "@/lib/format";
+import { formatRupiah, jamWib, kapital } from "@/lib/format";
 import { simpanNota, type PayloadNota } from "@/lib/nota";
 import { pesanGalat } from "@/lib/supabase";
 import type { NotaTersimpan } from "@/lib/tipe";
@@ -111,6 +111,11 @@ export default function PesananPage({
       toast.error("Pilih menu dulu");
       return;
     }
+    if (!o.nama.trim()) {
+      toast.error("Isi nama customer dulu");
+      document.getElementById("pelanggan")?.focus();
+      return;
+    }
     if (hasil.dpMelebihi) {
       toast.error("DP melebihi total", { description: "Periksa lagi nominalnya." });
       return;
@@ -125,7 +130,7 @@ export default function PesananPage({
     try {
       const payload: PayloadNota = {
         id: o.editId ?? undefined,
-        nama: o.nama.trim(),
+        nama: kapital(o.nama.trim()),
         tanggal: o.tanggal,
         // Nota baru: jam W.I.B saat tombol ditekan. Edit: jam asli nota dipertahankan.
         jam: mengedit ? (o.jam ?? jamWib()) : jamWib(),
@@ -160,21 +165,15 @@ export default function PesananPage({
   return (
     <>
       <div className="space-y-4 px-5 py-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="font-display text-xl font-bold leading-tight">
-              {mengedit ? `Edit Nota No. ${o.nomor}` : "Pesanan Baru"}
-            </h2>
+        <div>
+          <h2 className="font-display text-xl font-bold leading-tight">
+            {mengedit ? `Edit Nota No. ${o.nomor}` : "Pesanan Baru"}
+          </h2>
+          {mengedit && (
             <p className="text-xs text-muted-foreground">
-              {mengedit
-                ? "Ubah isi nota lalu simpan perubahan."
-                : "Jam dicatat otomatis saat nota disimpan."}
+              Ubah isi nota lalu simpan perubahan.
             </p>
-          </div>
-          <Button variant="ghost" size="sm" onClick={kosongkan}>
-            <RotateCcw className="h-4 w-4" />
-            {mengedit ? "Batal" : "Kosongkan"}
-          </Button>
+          )}
         </div>
 
         <Card className="overflow-hidden">
@@ -260,6 +259,18 @@ export default function PesananPage({
           )}
         </Card>
 
+        <div className="flex justify-center">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground"
+            onClick={kosongkan}
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            {mengedit ? "Batal edit" : "Kosongkan"}
+          </Button>
+        </div>
+
         <Sheet open={pilihBuka} onClose={() => setPilihBuka(false)} judul="Pilih menu">
           <ul className="-mx-2 space-y-1">
             {menu.map((m) => {
@@ -297,7 +308,7 @@ export default function PesananPage({
               <Input
                 id="pelanggan"
                 value={o.nama}
-                onChange={(e) => o.setNama(e.target.value)}
+                onChange={(e) => o.setNama(kapital(e.target.value))}
               />
             </div>
             <div className="space-y-1">
