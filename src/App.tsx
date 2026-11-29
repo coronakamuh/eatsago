@@ -81,14 +81,19 @@ export default function App() {
             className="mx-auto h-8 w-auto drop-shadow-[0_2px_3px_hsl(340_45%_50%/0.35)]"
           />
         </h1>
-        <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-0 text-[11px] leading-snug text-muted-foreground">
+        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
           {kepalaBaris.map((b, i) => (
-            <span key={i} className="inline-flex items-center gap-1">
-              {b.wa && <IkonWhatsApp className="h-3 w-3 shrink-0" />}
+            <span key={i} className="whitespace-nowrap">
+              {i > 0 && (
+                <span aria-hidden="true" className="mx-1.5">
+                  •
+                </span>
+              )}
+              {b.wa && <IkonWhatsApp className="mr-1 inline h-3 w-3 align-[-2px]" />}
               {b.teks}
             </span>
           ))}
-        </div>
+        </p>
       </header>
 
       <main ref={mainRef} className="flex-1 overflow-y-auto overscroll-contain">
