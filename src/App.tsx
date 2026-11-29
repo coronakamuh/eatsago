@@ -86,13 +86,13 @@ export default function App() {
             <Fragment key={i}>
               {i > 0 && " "}
               <span className="whitespace-nowrap">
-              {i > 0 && (
-                <span aria-hidden="true" className="mx-1.5">
-                  •
-                </span>
-              )}
-              {b.wa && <IkonWhatsApp className="mr-1 inline h-3 w-3 align-[-2px]" />}
-              {b.teks}
+                {b.wa && <IkonWhatsApp className="mr-1 inline h-3 w-3 align-[-2px]" />}
+                {b.teks}
+                {i < kepalaBaris.length - 1 && (
+                  <span aria-hidden="true" className="ml-1.5 mr-0.5">
+                    •
+                  </span>
+                )}
               </span>
             </Fragment>
           ))}
