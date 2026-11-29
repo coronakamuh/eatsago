@@ -91,7 +91,7 @@ export default function PengaturanPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold leading-tight">Pengaturan Nota</h2>
+        <h2 className="font-display text-xl font-bold leading-tight">Pengaturan Nota</h2>
         <p className="text-xs text-muted-foreground">
           Tersimpan di database, sama di semua HP.
         </p>

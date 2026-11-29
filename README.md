@@ -2,7 +2,8 @@
 
 Aplikasi web pembuat nota pesanan dessert Eat.Sago (mutiara, buah, jelly, susu, keju).
 
-- Versi saat ini: **v0.9.1** (jarak logo ke alamat di nota dirapatkan)
+- Versi saat ini: **v0.10.0** (tema pink + krim, rekap berbentuk tabel, ikon WhatsApp bawah nota dihapus)
+- v0.9.1: jarak logo ke alamat di nota dirapatkan
 - v0.9: revisi nota: label Cust, tanpa W.I.B, kembalian dari uang diterima, Sub Total hanya saat ada ongkir
 - v0.8: terhubung ke database Supabase: Simpan Nota, Riwayat, Rekap Penjualan, menu dan pengaturan sinkron, ikon WhatsApp di nota
 - v0.7: jam otomatis W.I.B, pemilih tanggal dan dialog bertema, input harga .000, item pesanan sederhana

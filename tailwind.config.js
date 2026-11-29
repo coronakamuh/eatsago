@@ -29,6 +29,7 @@ export default {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
+        brand: "hsl(var(--brand))",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
@@ -40,7 +41,8 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["Poppins", "system-ui", "sans-serif"],
+        sans: ["Figtree", "system-ui", "sans-serif"],
+        display: ["Bricolage Grotesque", "Figtree", "system-ui", "sans-serif"],
       },
     },
   },

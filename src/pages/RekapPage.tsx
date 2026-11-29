@@ -1,31 +1,37 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Segmen } from "@/components/ui/segmen";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatRupiah, tanggalNota, tanggalSekarang } from "@/lib/format";
+import {
+  formatAngka,
+  formatRupiah,
+  tanggalPendek,
+  tanggalSekarang,
+} from "@/lib/format";
 import { ambilNota } from "@/lib/nota";
 import { geser, hitungRekap, rentang, type Periode } from "@/lib/rekap";
 import { pesanGalat } from "@/lib/supabase";
 import type { NotaTersimpan } from "@/lib/tipe";
 
-function Tile({
-  judul,
-  nilai,
-  catatan,
-}: {
-  judul: string;
-  nilai: string;
-  catatan?: string;
-}) {
+const HALAMAN = 25;
+
+function Statistik({ judul, nilai }: { judul: string; nilai: string }) {
   return (
-    <Card className="p-3.5">
+    <Card className="px-3.5 py-3">
       <p className="text-xs text-muted-foreground">{judul}</p>
-      <p className="mt-0.5 text-base font-semibold">{nilai}</p>
-      {catatan && <p className="text-xs text-muted-foreground">{catatan}</p>}
+      <p className="mt-0.5 font-display text-base font-semibold">{nilai}</p>
     </Card>
   );
+}
+
+interface Baris {
+  kunci: string;
+  tanggal: string;
+  nama: string;
+  qty: number;
+  harga: number;
 }
 
 export default function RekapPage() {
@@ -34,6 +40,8 @@ export default function RekapPage() {
   const [data, setData] = useState<NotaTersimpan[] | null>(null);
   const [galat, setGalat] = useState("");
   const [muatUlang, setMuatUlang] = useState(0);
+  const [terbaruDulu, setTerbaruDulu] = useState(true);
+  const [tampil, setTampil] = useState(HALAMAN);
 
   const { dari, sampai, label } = rentang(periode, acuan);
 
@@ -41,6 +49,7 @@ export default function RekapPage() {
     let batal = false;
     setData(null);
     setGalat("");
+    setTampil(HALAMAN);
     ambilNota({ dari, sampai, batas: 1000 })
       .then((d) => {
         if (!batal) setData(d);
@@ -54,13 +63,42 @@ export default function RekapPage() {
   }, [dari, sampai, muatUlang]);
 
   const r = useMemo(() => (data ? hitungRekap(data) : null), [data]);
-  const terlarisMaks = r?.terlaris[0]?.jumlah ?? 1;
+
+  // Satu baris tabel = satu item pada satu nota
+  const baris = useMemo<Baris[]>(() => {
+    if (!data) return [];
+    const hasil: Baris[] = [];
+    for (const n of data) {
+      n.items.forEach((i, idx) =>
+        hasil.push({
+          kunci: `${n.id}-${idx}`,
+          tanggal: n.tanggal,
+          nama: i.nama,
+          qty: i.jumlah,
+          harga: i.harga,
+        })
+      );
+    }
+    hasil.sort((a, b) =>
+      terbaruDulu
+        ? b.tanggal.localeCompare(a.tanggal)
+        : a.tanggal.localeCompare(b.tanggal)
+    );
+    return hasil;
+  }, [data, terbaruDulu]);
+
+  const ongkir = data ? data.reduce((t, n) => t + n.ongkir, 0) : 0;
+  const totalQty = baris.reduce((t, b) => t + b.qty, 0);
+  const terlihat = baris.slice(0, tampil);
+  const Panah = terbaruDulu ? ArrowDown : ArrowUp;
 
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold leading-tight">Rekap Penjualan</h2>
-        <p className="text-xs text-muted-foreground">
+        <h2 className="font-display text-xl font-bold leading-tight">
+          Rekap penjualan
+        </h2>
+        <p className="text-sm text-muted-foreground">
           Dihitung dari nota yang tersimpan.
         </p>
       </div>
@@ -79,7 +117,7 @@ export default function RekapPage() {
         <Button
           variant="outline"
           size="icon"
-          aria-label="Sebelumnya"
+          aria-label="Periode sebelumnya"
           onClick={() => setAcuan(geser(periode, acuan, -1))}
         >
           <ChevronLeft className="h-4 w-4" />
@@ -89,7 +127,7 @@ export default function RekapPage() {
           {acuan !== tanggalSekarang() && (
             <button
               type="button"
-              className="text-xs text-muted-foreground underline"
+              className="rounded text-xs text-brand underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => setAcuan(tanggalSekarang())}
             >
               Kembali ke hari ini
@@ -99,7 +137,7 @@ export default function RekapPage() {
         <Button
           variant="outline"
           size="icon"
-          aria-label="Berikutnya"
+          aria-label="Periode berikutnya"
           onClick={() => setAcuan(geser(periode, acuan, 1))}
         >
           <ChevronRight className="h-4 w-4" />
@@ -107,103 +145,159 @@ export default function RekapPage() {
       </div>
 
       {galat ? (
-        <div className="space-y-2 rounded-2xl border p-4">
-          <p className="text-sm text-destructive">Gagal memuat rekap: {galat}</p>
+        <div role="alert" className="space-y-2 rounded-2xl border border-destructive/40 bg-card p-4">
+          <p className="text-sm text-destructive">Rekap gagal dimuat: {galat}</p>
           <Button variant="outline" size="sm" onClick={() => setMuatUlang((n) => n + 1)}>
-            Coba lagi
+            Muat ulang
           </Button>
         </div>
       ) : r === null ? (
-        <div className="space-y-3">
-          <Skeleton className="h-28" />
-          <Skeleton className="h-20" />
-          <Skeleton className="h-32" />
+        <div className="space-y-3" aria-busy="true" aria-label="Memuat rekap">
+          <Skeleton className="h-24" />
+          <Skeleton className="h-16" />
+          <Skeleton className="h-56" />
         </div>
       ) : r.jumlah === 0 ? (
-        <div className="rounded-2xl border border-dashed py-12 text-center text-sm text-muted-foreground">
-          Belum ada nota pada periode ini.
+        <div className="rounded-2xl border border-dashed border-input py-12 text-center">
+          <p className="text-sm font-medium">Belum ada nota pada periode ini</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Nota yang disimpan akan muncul di tabel ini.
+          </p>
         </div>
       ) : (
         <>
-          <div className="rounded-2xl bg-primary p-5 text-primary-foreground shadow-sm">
-            <p className="text-xs opacity-80">Total penjualan</p>
-            <p className="mt-1 text-3xl font-bold tracking-tight">
+          <div className="rounded-3xl bg-primary px-5 py-4 text-primary-foreground">
+            <p className="text-sm">Total penjualan, {r.jumlah} nota</p>
+            <p className="mt-0.5 font-display text-3xl font-bold tracking-tight">
               {formatRupiah(r.total)}
             </p>
-            <p className="mt-1 text-xs opacity-80">{r.jumlah} nota</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <Tile judul="Sudah diterima" nilai={formatRupiah(r.diterima)} />
-            <Tile
-              judul="Belum diterima"
-              nilai={formatRupiah(r.belumDiterima)}
-              catatan="Sisa dari nota tagihan"
-            />
-            <Tile
-              judul="Nota lunas"
-              nilai={formatRupiah(r.lunas.total)}
-              catatan={`${r.lunas.jumlah} nota`}
-            />
-            <Tile
-              judul="Nota tagihan"
-              nilai={formatRupiah(r.tagihan.total)}
-              catatan={`${r.tagihan.jumlah} nota`}
-            />
-            <Tile judul="Cash" nilai={formatRupiah(r.cash)} catatan="Nota lunas" />
-            <Tile
-              judul="Transfer"
-              nilai={formatRupiah(r.transfer)}
-              catatan="Nota lunas"
-            />
+            <Statistik judul="Sudah diterima" nilai={formatRupiah(r.diterima)} />
+            <Statistik judul="Belum diterima" nilai={formatRupiah(r.belumDiterima)} />
+            <Statistik judul="Cash" nilai={formatRupiah(r.cash)} />
+            <Statistik judul="Transfer" nilai={formatRupiah(r.transfer)} />
           </div>
 
-          <Card className="p-4">
-            <h3 className="mb-3 text-sm font-semibold">Menu terlaris</h3>
-            <ul className="space-y-3">
-              {r.terlaris.map((m) => (
-                <li key={m.nama} className="space-y-1">
-                  <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className="truncate">{m.nama}</span>
-                    <span className="whitespace-nowrap font-medium">
-                      {m.jumlah} terjual
-                    </span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${(m.jumlah / terlarisMaks) * 100}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {formatRupiah(m.omzet)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </Card>
+          <section aria-labelledby="judul-tabel" className="space-y-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 id="judul-tabel" className="font-display text-base font-bold">
+                Rincian penjualan
+              </h3>
+              <p className="text-xs text-muted-foreground" role="status">
+                {baris.length === 0
+                  ? "Tidak ada item"
+                  : `1–${terlihat.length} dari ${baris.length} item`}
+              </p>
+            </div>
 
-          {periode !== "hari" && (
-            <Card className="p-4">
-              <h3 className="mb-2 text-sm font-semibold">Per hari</h3>
-              <ul className="divide-y">
-                {r.perHari.map((h) => (
-                  <li
-                    key={h.tanggal}
-                    className="flex items-center justify-between py-2 text-sm"
-                  >
-                    <div>
-                      <p>{tanggalNota(h.tanggal)}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {h.jumlah} nota
-                      </p>
-                    </div>
-                    <span className="font-medium">{formatRupiah(h.total)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
+            {baris.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-input py-8 text-center text-sm text-muted-foreground">
+                Nota pada periode ini belum berisi item.
+              </div>
+            ) : (
+              <div className="overflow-hidden rounded-2xl border bg-card">
+                <table className="w-full table-fixed border-collapse text-[13px]">
+                  <caption className="sr-only">
+                    Rincian item terjual, {label}
+                  </caption>
+                  <colgroup>
+                    <col className="w-9" />
+                    <col />
+                    <col className="w-10" />
+                    <col className="w-[4.25rem]" />
+                    <col className="w-[4.75rem]" />
+                  </colgroup>
+                  <thead className="bg-muted text-left">
+                    <tr className="text-xs font-semibold">
+                      <th scope="col" className="py-2 pl-3 pr-1">
+                        No
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-1 py-2"
+                        aria-sort={terbaruDulu ? "descending" : "ascending"}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setTerbaruDulu((v) => !v)}
+                          className="inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          aria-label={`Tgl, urut ${terbaruDulu ? "terbaru dulu" : "terlama dulu"}. Klik untuk membalik`}
+                        >
+                          Tgl
+                          <Panah className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                      </th>
+                      <th scope="col" className="px-1 py-2 text-right">
+                        Qty
+                      </th>
+                      <th scope="col" className="px-1 py-2 text-right">
+                        Harga
+                      </th>
+                      <th scope="col" className="py-2 pl-1 pr-3 text-right">
+                        Total
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {terlihat.map((b, idx) => (
+                      <tr key={b.kunci} className="border-t border-dashed align-top">
+                        <td className="py-2 pl-3 pr-1 text-muted-foreground">
+                          {idx + 1}
+                        </td>
+                        <td className="px-1 py-2">
+                          <span className="block">{tanggalPendek(b.tanggal)}</span>
+                          <span className="block break-words text-xs text-muted-foreground">
+                            {b.nama}
+                          </span>
+                        </td>
+                        <td className="px-1 py-2 text-right tabular-nums">{b.qty}</td>
+                        <td className="px-1 py-2 text-right tabular-nums">
+                          {formatAngka(b.harga)}
+                        </td>
+                        <td className="py-2 pl-1 pr-3 text-right font-semibold tabular-nums">
+                          {formatAngka(b.qty * b.harga)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-muted/60 text-[13px]">
+                    {ongkir > 0 && (
+                      <tr className="border-t">
+                        <th scope="row" colSpan={4} className="py-2 pl-3 pr-1 text-left font-medium">
+                          Ongkir
+                        </th>
+                        <td className="py-2 pl-1 pr-3 text-right tabular-nums">
+                          {formatAngka(ongkir)}
+                        </td>
+                      </tr>
+                    )}
+                    <tr className="border-t font-bold">
+                      <th scope="row" colSpan={2} className="py-2 pl-3 pr-1 text-left">
+                        Total
+                      </th>
+                      <td className="px-1 py-2 text-right tabular-nums">{totalQty}</td>
+                      <td />
+                      <td className="py-2 pl-1 pr-3 text-right tabular-nums">
+                        {formatAngka(r.total)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            )}
+
+            {terlihat.length < baris.length && (
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => setTampil((n) => n + HALAMAN)}
+              >
+                Tampilkan {Math.min(HALAMAN, baris.length - terlihat.length)} item lagi
+              </Button>
+            )}
+          </section>
         </>
       )}
     </div>

@@ -82,7 +82,7 @@ export default function MenuPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold leading-tight">Daftar Menu</h2>
+        <h2 className="font-display text-xl font-bold leading-tight">Daftar Menu</h2>
         <p className="text-xs text-muted-foreground">
           Tersimpan di database, sama di semua HP.
         </p>

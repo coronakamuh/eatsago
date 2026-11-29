@@ -49,7 +49,7 @@ const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
   const h = hitungPesanan(data.items, data.ongkir, data.dp, data.jenis);
   // Nota lunas: kolom dp berisi uang diterima
   const kembali = h.lunas ? hitungKembali(h.total, data.dp) : 0;
-  const { baris, waBawah } = uraiKepala(kepala);
+  const { baris } = uraiKepala(kepala);
 
   return (
     <div
@@ -142,11 +142,6 @@ const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
       <Garis char="=" />
 
       <div className="whitespace-pre-line pt-2 text-center">{ucapan}</div>
-      {waBawah && (
-        <div className="pt-1">
-          <BarisWa nomor={waBawah} />
-        </div>
-      )}
     </div>
   );
 });

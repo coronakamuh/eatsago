@@ -27,10 +27,10 @@ export function Segmen<T extends string>({
           aria-pressed={nilai === p.nilai}
           onClick={() => onPilih(p.nilai)}
           className={cn(
-            "h-9 rounded-lg text-sm font-medium transition-all active:scale-[0.97]",
+            "h-9 rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
             nilai === p.nilai
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground"
+              ? "bg-card text-foreground shadow-sm ring-1 ring-primary"
+              : "text-muted-foreground hover:text-foreground"
           )}
         >
           {p.teks}

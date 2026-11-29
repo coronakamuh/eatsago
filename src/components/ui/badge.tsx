@@ -2,8 +2,8 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const gaya = {
-  sukses: "bg-emerald-100 text-emerald-800",
-  peringatan: "bg-amber-100 text-amber-800",
+  sukses: "bg-emerald-100 text-emerald-900",
+  peringatan: "bg-primary/50 text-foreground",
   netral: "bg-secondary text-secondary-foreground",
 };
 

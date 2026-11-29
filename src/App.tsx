@@ -19,7 +19,7 @@ import { useOrderStore } from "@/store/order";
 import { usePengaturanStore } from "@/store/pengaturan";
 
 const APP_NAME = "Eat.Sago";
-const APP_VERSION = "v0.9.1";
+const APP_VERSION = "v0.10.0";
 
 type TabId = "pesanan" | "riwayat" | "rekap" | "menu" | "pengaturan";
 
@@ -67,10 +67,10 @@ export default function App() {
 
   return (
     <div className="mx-auto flex h-[100dvh] max-w-md flex-col">
-      <header className="shrink-0 border-b bg-background/80 px-5 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur">
-        <h1 className="text-xl font-semibold tracking-tight">
-          {APP_NAME}{" "}
-          <span className="text-sm font-normal text-muted-foreground">
+      <header className="shrink-0 px-5 pb-2 pt-[calc(env(safe-area-inset-top)+0.875rem)]">
+        <h1 className="flex items-baseline gap-2 font-display text-2xl font-bold tracking-tight">
+          {APP_NAME}
+          <span className="rounded-full bg-primary/60 px-2 py-0.5 font-sans text-[11px] font-semibold tracking-normal text-foreground">
             {APP_VERSION}
           </span>
         </h1>
@@ -105,28 +105,25 @@ export default function App() {
         )}
       </main>
 
-      <nav className="shrink-0 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <ul className="grid grid-cols-5">
+      <nav
+        aria-label="Menu utama"
+        className="shrink-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-1"
+      >
+        <ul className="grid grid-cols-5 rounded-3xl border bg-card p-1 shadow-[0_6px_18px_-8px_hsl(340_40%_30%/0.35)]">
           {tabs.map(({ id, label, icon: Icon }) => (
             <li key={id}>
               <button
                 type="button"
                 onClick={() => pindahTab(id)}
+                aria-current={tab === id ? "page" : undefined}
                 className={cn(
-                  "flex w-full flex-col items-center gap-1 py-2.5 text-[11px] transition-colors",
+                  "flex w-full flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   tab === id
-                    ? "font-semibold text-foreground"
-                    : "text-muted-foreground"
+                    ? "bg-primary font-semibold text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <span
-                  className={cn(
-                    "rounded-full px-3.5 py-1 transition-colors",
-                    tab === id && "bg-primary"
-                  )}
-                >
-                  <Icon className="h-5 w-5" />
-                </span>
+                <Icon className="h-5 w-5" aria-hidden="true" />
                 {label}
               </button>
             </li>

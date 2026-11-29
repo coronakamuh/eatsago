@@ -144,7 +144,7 @@ export default function PesananPage({
       <div className="space-y-4 px-5 py-5">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold leading-tight">
+            <h2 className="font-display text-xl font-bold leading-tight">
               {mengedit ? `Edit Nota No. ${o.nomor}` : "Pesanan Baru"}
             </h2>
             <p className="text-xs text-muted-foreground">
