@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   BarChart3,
   History,
@@ -83,7 +83,9 @@ export default function App() {
         </h1>
         <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
           {kepalaBaris.map((b, i) => (
-            <span key={i} className="whitespace-nowrap">
+            <Fragment key={i}>
+              {i > 0 && " "}
+              <span className="whitespace-nowrap">
               {i > 0 && (
                 <span aria-hidden="true" className="mx-1.5">
                   •
@@ -91,7 +93,8 @@ export default function App() {
               )}
               {b.wa && <IkonWhatsApp className="mr-1 inline h-3 w-3 align-[-2px]" />}
               {b.teks}
-            </span>
+              </span>
+            </Fragment>
           ))}
         </p>
       </header>

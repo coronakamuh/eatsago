@@ -2,7 +2,8 @@
 
 Aplikasi web pembuat nota pesanan dessert Eat.Sago (mutiara, buah, jelly, susu, keju).
 
-- Versi saat ini: **v0.13.2** (pemisah titik bulat di header)
+- Versi saat ini: **v0.13.3** (keterangan header turun baris, tidak terpotong)
+- v0.13.2: pemisah titik bulat di header
 - v0.13.1: header ringkas, ikon isian, satuan kapital
 - v0.13.0: kunci PIN, Cadangkan, Ekspor Excel
 - v0.12.2: rekap default bulan, ringkasan satu kartu
