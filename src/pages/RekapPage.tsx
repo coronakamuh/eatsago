@@ -105,9 +105,6 @@ export default function RekapPage() {
         <h2 className="font-display text-xl font-bold leading-tight">
           Rekap penjualan
         </h2>
-        <p className="text-sm text-muted-foreground">
-          Dihitung dari nota yang tersimpan.
-        </p>
       </div>
 
       <Segmen
@@ -167,9 +164,6 @@ export default function RekapPage() {
       ) : r.jumlah === 0 ? (
         <div className="rounded-2xl border border-dashed border-input py-12 text-center">
           <p className="text-sm font-medium">Belum ada nota pada periode ini</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Nota yang disimpan akan muncul di tabel ini.
-          </p>
         </div>
       ) : (
         <>

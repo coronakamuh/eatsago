@@ -57,9 +57,6 @@ export default function RiwayatPage({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-display text-xl font-bold leading-tight">Riwayat Nota</h2>
-          <p className="text-xs text-muted-foreground">
-            Ketuk nota untuk melihat, mengedit, atau menghapus.
-          </p>
         </div>
         <Button
           variant="ghost"

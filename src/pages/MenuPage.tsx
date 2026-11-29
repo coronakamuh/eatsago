@@ -177,9 +177,6 @@ export default function MenuPage() {
         ) : items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-input py-8 text-center">
             <p className="text-sm font-medium">Belum ada menu</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Tambahkan menu pertama lewat form di atas.
-            </p>
           </div>
         ) : (
           <ul className="space-y-2">

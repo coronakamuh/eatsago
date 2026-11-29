@@ -1,21 +1,18 @@
 import { useEffect, useState } from "react";
-import { RotateCcw, Save } from "lucide-react";
 import { toast } from "sonner";
-import { useKonfirmasi } from "@/components/konfirmasi";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pesanGalat } from "@/lib/supabase";
-import { BAWAAN, usePengaturanStore } from "@/store/pengaturan";
+import { usePengaturanStore } from "@/store/pengaturan";
 
 const gayaTeks =
   "flex w-full rounded-xl border border-input bg-white/60 px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
 
 export default function PengaturanPage() {
   const p = usePengaturanStore();
-  const konfirmasi = useKonfirmasi();
 
   const [kepala, setKepala] = useState(p.kepala);
   const [ucapan, setUcapan] = useState(p.ucapan);
@@ -28,6 +25,10 @@ export default function PengaturanPage() {
     setUcapan(p.ucapan);
     setLebarTeks(String(p.lebarCm));
   }, [p.kepala, p.ucapan, p.lebarCm]);
+
+  // Sub judul header ikut berubah saat kepala diedit; kembali ke isi tersimpan saat halaman ditutup
+  const setPratinjau = p.setPratinjauKepala;
+  useEffect(() => () => setPratinjau(null), [setPratinjau]);
 
   const lebar = parseFloat(lebarTeks.replace(",", "."));
   const lebarValid = !isNaN(lebar) && lebar >= 4 && lebar <= 21;
@@ -47,22 +48,6 @@ export default function PengaturanPage() {
       toast.error("Gagal menyimpan pengaturan", { description: pesanGalat(e) });
     } finally {
       setMenyimpan(false);
-    }
-  }
-
-  async function pulihkan() {
-    const ya = await konfirmasi({
-      judul: "Kembalikan ke isi awal?",
-      isi: "Kepala nota, ucapan penutup, dan lebar nota kembali seperti semula.",
-      ya: "Ya, kembalikan",
-      bahaya: true,
-    });
-    if (!ya) return;
-    try {
-      await p.simpan(BAWAAN);
-      toast.success("Pengaturan dikembalikan");
-    } catch (e) {
-      toast.error("Gagal mengembalikan pengaturan", { description: pesanGalat(e) });
     }
   }
 
@@ -99,15 +84,14 @@ export default function PengaturanPage() {
           <Label htmlFor="kepala" className="text-sm font-semibold">
             Kepala nota
           </Label>
-          <p className="text-xs text-muted-foreground">
-            Satu baris untuk satu keterangan (alamat, IG, nomor WhatsApp). Baris
-            nomor WhatsApp otomatis diberi ikon WhatsApp di nota.
-          </p>
           <textarea
             id="kepala"
             rows={4}
             value={kepala}
-            onChange={(e) => setKepala(e.target.value)}
+            onChange={(e) => {
+              setKepala(e.target.value);
+              setPratinjau(e.target.value);
+            }}
             className={gayaTeks}
           />
         </CardContent>
@@ -133,9 +117,6 @@ export default function PengaturanPage() {
           <Label htmlFor="lebar" className="text-sm font-semibold">
             Lebar nota (cm)
           </Label>
-          <p className="text-xs text-muted-foreground">
-            Bawaan 7 cm, boleh 4 sampai 21.
-          </p>
           <Input
             id="lebar"
             inputMode="decimal"
@@ -150,15 +131,12 @@ export default function PengaturanPage() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant="outline" onClick={() => void pulihkan()}>
-          <RotateCcw className="h-4 w-4" /> Isi awal
-        </Button>
+      <div className="flex justify-center">
         <Button
+          className="px-10"
           onClick={() => void simpan()}
           disabled={!berubah || menyimpan}
         >
-          <Save className="h-4 w-4" />
           {menyimpan ? "Menyimpan..." : "Simpan"}
         </Button>
       </div>

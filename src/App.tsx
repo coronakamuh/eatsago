@@ -41,7 +41,9 @@ export default function App() {
   const muatMenu = useMenuStore((s) => s.muat);
   const muatPengaturan = usePengaturanStore((s) => s.muat);
   // Sub judul header sama dengan kepala nota
-  const kepala = usePengaturanStore((s) => s.kepala);
+  const kepalaTersimpan = usePengaturanStore((s) => s.kepala);
+  const pratinjau = usePengaturanStore((s) => s.pratinjauKepala);
+  const kepala = pratinjau ?? kepalaTersimpan;
   const kepalaBaris = uraiKepala(kepala).baris;
 
   useEffect(() => {
@@ -71,7 +73,7 @@ export default function App() {
 
   return (
     <div className="mx-auto flex h-[100dvh] max-w-md flex-col">
-      <header className="kaca shrink-0 rounded-b-3xl border-x-0 border-t-0 px-5 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-center">
+      <header className="kaca relative z-10 shrink-0 shadow-[0_10px_22px_-8px_rgb(50_80_60/0.4)] rounded-b-3xl border-x-0 border-t-0 px-5 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-center">
         <h1 className="m-0">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
@@ -124,7 +126,7 @@ export default function App() {
 
       <nav
         aria-label="Menu utama"
-        className="shrink-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-1"
+        className="relative z-10 shrink-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-1"
       >
         <ul className="grid grid-cols-5 kaca rounded-3xl border p-1">
           {tabs.map(({ id, label, icon: Icon }) => (

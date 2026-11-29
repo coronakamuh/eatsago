@@ -169,11 +169,6 @@ export default function PesananPage({
           <h2 className="font-display text-xl font-bold leading-tight">
             {mengedit ? `Edit Nota No. ${o.nomor}` : "Pesanan Baru"}
           </h2>
-          {mengedit && (
-            <p className="text-xs text-muted-foreground">
-              Ubah isi nota lalu simpan perubahan.
-            </p>
-          )}
         </div>
 
         <Card className="overflow-hidden">

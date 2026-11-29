@@ -16,6 +16,9 @@ export const BAWAAN: DataPengaturan = {
 interface PengaturanState extends DataPengaturan {
   status: "belum" | "memuat" | "siap" | "gagal";
   galat: string;
+  /** Isi kepala yang sedang diketik di Pengaturan (belum disimpan), untuk sub judul header */
+  pratinjauKepala: string | null;
+  setPratinjauKepala: (v: string | null) => void;
   muat: () => Promise<void>;
   simpan: (d: DataPengaturan) => Promise<void>;
 }
@@ -62,6 +65,9 @@ export const usePengaturanStore = create<PengaturanState>()((set, get) => ({
   ...BAWAAN,
   status: "belum",
   galat: "",
+
+  pratinjauKepala: null,
+  setPratinjauKepala: (v) => set({ pratinjauKepala: v }),
 
   muat: async () => {
     if (get().status === "memuat") return;
