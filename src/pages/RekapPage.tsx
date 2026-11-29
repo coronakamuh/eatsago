@@ -18,15 +18,6 @@ import type { NotaTersimpan } from "@/lib/tipe";
 
 const HALAMAN = 10; // jumlah hari per halaman
 
-function Statistik({ judul, nilai }: { judul: string; nilai: string }) {
-  return (
-    <Card className="px-3.5 py-3">
-      <p className="text-xs text-muted-foreground">{judul}</p>
-      <p className="mt-0.5 font-display text-base font-semibold">{nilai}</p>
-    </Card>
-  );
-}
-
 interface Grup {
   tanggal: string;
   item: { nama: string; harga: number; qty: number }[];
@@ -35,7 +26,7 @@ interface Grup {
 }
 
 export default function RekapPage() {
-  const [periode, setPeriode] = useState<Periode>("hari");
+  const [periode, setPeriode] = useState<Periode>("bulan");
   const [acuan, setAcuan] = useState(tanggalSekarang);
   const [data, setData] = useState<NotaTersimpan[] | null>(null);
   const [galat, setGalat] = useState("");
@@ -167,19 +158,27 @@ export default function RekapPage() {
         </div>
       ) : (
         <>
-          <div className="kaca rounded-3xl border bg-primary/70 px-5 py-4 text-primary-foreground">
-            <p className="text-sm">Total penjualan, {r.jumlah} nota</p>
-            <p className="mt-0.5 font-display text-3xl font-bold tracking-tight">
-              {formatRupiah(r.total)}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Statistik judul="Sudah diterima" nilai={formatRupiah(r.diterima)} />
-            <Statistik judul="Belum diterima" nilai={formatRupiah(r.belumDiterima)} />
-            <Statistik judul="Cash" nilai={formatRupiah(r.cash)} />
-            <Statistik judul="Transfer" nilai={formatRupiah(r.transfer)} />
-          </div>
+          <Card className="overflow-hidden">
+            <div className="bg-primary/60 px-4 py-3">
+              <p className="text-xs">Total penjualan, {r.jumlah} nota</p>
+              <p className="font-display text-2xl font-bold tracking-tight">
+                {formatRupiah(r.total)}
+              </p>
+            </div>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 px-4 py-3 text-sm">
+              {[
+                ["Diterima", r.diterima],
+                ["Belum diterima", r.belumDiterima],
+                ["Cash", r.cash],
+                ["Transfer", r.transfer],
+              ].map(([k, v]) => (
+                <div key={k as string} className="flex items-baseline justify-between gap-2">
+                  <dt className="text-muted-foreground">{k}</dt>
+                  <dd className="font-semibold tabular-nums">{formatAngka(v as number)}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
 
           <section aria-labelledby="judul-tabel" className="space-y-2">
             <div className="flex items-baseline justify-between gap-2">
