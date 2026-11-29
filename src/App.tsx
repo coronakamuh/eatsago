@@ -19,7 +19,7 @@ import { useOrderStore } from "@/store/order";
 import { usePengaturanStore } from "@/store/pengaturan";
 
 const APP_NAME = "Eat.Sago";
-const APP_VERSION = "v0.10.1";
+const APP_VERSION = "v0.10.2";
 
 type TabId = "pesanan" | "riwayat" | "rekap" | "menu" | "pengaturan";
 
@@ -67,13 +67,17 @@ export default function App() {
 
   return (
     <div className="mx-auto flex h-[100dvh] max-w-md flex-col">
-      <header className="shrink-0 px-5 pb-2 pt-[calc(env(safe-area-inset-top)+0.875rem)]">
-        <h1 className="flex items-baseline gap-2 font-display text-2xl font-bold tracking-tight">
-          {APP_NAME}
-          <span className="rounded-full bg-primary/60 px-2 py-0.5 font-sans text-[11px] font-semibold tracking-normal text-foreground">
-            {APP_VERSION}
-          </span>
+      <header className="flex shrink-0 items-center justify-between border-b border-border/70 px-5 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+        <h1 className="m-0">
+          <img
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt={APP_NAME}
+            className="h-9 w-auto"
+          />
         </h1>
+        <span className="text-xs tracking-wide text-muted-foreground">
+          {APP_VERSION}
+        </span>
       </header>
 
       <main ref={mainRef} className="flex-1 overflow-y-auto overscroll-contain">
