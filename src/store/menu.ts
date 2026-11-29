@@ -55,7 +55,7 @@ async function ambil(): Promise<MenuItem[]> {
     .select(KOLOM)
     .order("dibuat", { ascending: true });
   if (error) throw error;
-  return ((data ?? []) as MenuItem[]).map((m) => ({ ...m, nama: kapital(m.nama) }));
+  return ((data ?? []) as MenuItem[]).map((m) => ({ ...m, nama: kapital(m.nama), satuan: kapital(m.satuan) }));
 }
 
 export const useMenuStore = create<MenuState>()((set, get) => ({
@@ -90,17 +90,17 @@ export const useMenuStore = create<MenuState>()((set, get) => ({
   tambah: async (d) => {
     const { data, error } = await supabase
       .from("es_menu")
-      .insert({ ...d, nama: kapital(d.nama) })
+      .insert({ ...d, nama: kapital(d.nama), satuan: kapital(d.satuan) })
       .select(KOLOM)
       .single();
     if (error) throw error;
     set((s) => ({
-      items: [...s.items, { ...(data as MenuItem), nama: kapital((data as MenuItem).nama) }],
+      items: [...s.items, { ...(data as MenuItem), nama: kapital((data as MenuItem).nama), satuan: kapital((data as MenuItem).satuan) }],
     }));
   },
 
   ubah: async (id, d) => {
-    d = { ...d, nama: kapital(d.nama) };
+    d = { ...d, nama: kapital(d.nama), satuan: kapital(d.satuan) };
     const { error } = await supabase.from("es_menu").update(d).eq("id", id);
     if (error) throw error;
     set((s) => ({

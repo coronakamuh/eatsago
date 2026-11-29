@@ -78,20 +78,16 @@ export default function App() {
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt={APP_NAME}
-            className="mx-auto h-9 w-auto drop-shadow-[0_2px_3px_hsl(340_45%_50%/0.35)]"
+            className="mx-auto h-8 w-auto drop-shadow-[0_2px_3px_hsl(340_45%_50%/0.35)]"
           />
         </h1>
-        <div className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
-          {kepalaBaris.map((b, i) =>
-            b.wa ? (
-              <div key={i} className="flex items-center justify-center gap-1">
-                <IkonWhatsApp className="h-3 w-3 shrink-0" />
-                <span>{b.teks}</span>
-              </div>
-            ) : (
-              <div key={i}>{b.teks}</div>
-            )
-          )}
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-0 text-[11px] leading-snug text-muted-foreground">
+          {kepalaBaris.map((b, i) => (
+            <span key={i} className="inline-flex items-center gap-1">
+              {b.wa && <IkonWhatsApp className="h-3 w-3 shrink-0" />}
+              {b.teks}
+            </span>
+          ))}
         </div>
       </header>
 

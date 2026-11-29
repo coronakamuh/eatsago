@@ -105,7 +105,7 @@ const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
         {data.items.map((i, idx) => (
           <div key={idx}>
             <div className="break-words">
-              {kapital(i.nama)} ({i.satuan})
+              {kapital(i.nama)} ({kapital(i.satuan)})
             </div>
             <Baris
               kiri={`  ${i.jumlah} x @ ${formatAngka(i.harga)}`}
