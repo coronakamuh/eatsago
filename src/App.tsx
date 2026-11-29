@@ -19,7 +19,7 @@ import { useOrderStore } from "@/store/order";
 import { usePengaturanStore } from "@/store/pengaturan";
 
 const APP_NAME = "Eat.Sago";
-const APP_VERSION = "v0.11.1";
+const APP_VERSION = "v0.11.2";
 
 type TabId = "pesanan" | "riwayat" | "rekap" | "menu" | "pengaturan";
 

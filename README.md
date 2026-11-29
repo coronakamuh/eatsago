@@ -2,7 +2,8 @@
 
 Aplikasi web pembuat nota pesanan dessert Eat.Sago (mutiara, buah, jelly, susu, keju).
 
-- Versi saat ini: **v0.11.1** (logo tengah, customer wajib diisi, nama otomatis huruf kapital, tombol Kosongkan dipindah, tombol unduh dihapus)
+- Versi saat ini: **v0.11.2** (edit menu otomatis naik ke form, daftar menu lebih elegan)
+- v0.11.1: logo tengah, customer wajib, nama otomatis kapital
 - v0.11.0: pilih menu lewat dropdown, jumlah ketik, rekap per tanggal
 - v0.10.3: logo transparan + bayangan, label Customer, pilihan pembayaran ringkas
 - v0.10.2: header minimalis dengan logo
