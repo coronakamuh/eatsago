@@ -41,6 +41,13 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      keyframes: {
+        goyang: {
+          "0%, 100%": { transform: "translateX(0)" },
+          "25%": { transform: "translateX(-8px)" },
+          "75%": { transform: "translateX(8px)" },
+        },
+      },
       fontFamily: {
         sans: ["Figtree", "system-ui", "sans-serif"],
         display: ["Bricolage Grotesque", "Figtree", "system-ui", "sans-serif"],

@@ -2,14 +2,17 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { Toaster } from "sonner";
 import App from "./App";
+import KunciPin from "./components/KunciPin";
 import { KonfirmasiProvider } from "./components/konfirmasi";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <KonfirmasiProvider>
-      <App />
-    </KonfirmasiProvider>
+    <KunciPin>
+      <KonfirmasiProvider>
+        <App />
+      </KonfirmasiProvider>
+    </KunciPin>
     <Toaster
       position="top-center"
       toastOptions={{

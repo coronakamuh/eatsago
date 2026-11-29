@@ -57,6 +57,26 @@ export async function ambilNota(
   return ((data ?? []) as unknown as BarisNota[]).map(ubahBaris);
 }
 
+/** Semua nota (halaman demi halaman, karena database membatasi jumlah baris per permintaan). */
+export async function ambilNotaLengkap(): Promise<NotaTersimpan[]> {
+  const hasil: NotaTersimpan[] = [];
+  const ukuran = 500;
+  for (let dari = 0; ; dari += ukuran) {
+    const { data, error } = await supabase
+      .from("es_nota")
+      .select(
+        "id,nomor,nama,tanggal,jam,jenis,metode,ongkir,dp,subtotal,total,sisa,es_nota_item(nama,harga,satuan,jumlah,urutan)"
+      )
+      .order("nomor", { ascending: true })
+      .range(dari, dari + ukuran - 1);
+    if (error) throw error;
+    const baris = (data ?? []) as unknown as BarisNota[];
+    hasil.push(...baris.map(ubahBaris));
+    if (baris.length < ukuran) break;
+  }
+  return hasil;
+}
+
 export async function hapusNota(id: string): Promise<void> {
   const { error } = await supabase.from("es_nota").delete().eq("id", id);
   if (error) throw error;
