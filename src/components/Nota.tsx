@@ -62,11 +62,11 @@ const Nota = forwardRef<HTMLDivElement, { data: NotaData }>(function Nota(
         lineHeight: 1.35,
       }}
     >
-      <div className="flex justify-center pb-2">
+      <div className="flex justify-center">
         <img
           src={`${import.meta.env.BASE_URL}logo.png`}
           alt="eat.sago"
-          style={{ width: "55%" }}
+          style={{ width: "55%", marginBottom: "-1.6%" }}
         />
       </div>
 
