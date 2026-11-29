@@ -16,7 +16,7 @@ export function Segmen<T extends string>({
     <div
       role="group"
       className={cn(
-        "grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-muted p-1",
+        "grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-white/40 p-1",
         className
       )}
     >
@@ -29,7 +29,7 @@ export function Segmen<T extends string>({
           className={cn(
             "h-9 rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
             nilai === p.nilai
-              ? "bg-card text-foreground shadow-sm ring-1 ring-primary"
+              ? "bg-white/85 text-foreground shadow-sm ring-1 ring-primary"
               : "text-muted-foreground hover:text-foreground"
           )}
         >

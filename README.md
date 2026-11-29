@@ -2,7 +2,8 @@
 
 Aplikasi web pembuat nota pesanan dessert Eat.Sago (mutiara, buah, jelly, susu, keju).
 
-- Versi saat ini: **v0.11.3** (huruf kapital yang sengaja diketik tidak diubah jadi kecil)
+- Versi saat ini: **v0.12.0** (tema kaca pink dan sage, sub judul header = kepala nota, Kosongkan di dalam kartu menu, versi disembunyikan dari tampilan)
+- v0.11.3: huruf kapital yang diketik sengaja tidak diubah
 - v0.11.2: edit menu naik ke form, daftar menu lebih elegan
 - v0.11.1: logo tengah, customer wajib, nama otomatis kapital
 - v0.11.0: pilih menu lewat dropdown, jumlah ketik, rekap per tanggal

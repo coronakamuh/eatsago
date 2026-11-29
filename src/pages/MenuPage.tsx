@@ -168,7 +168,7 @@ export default function MenuPage() {
             <Skeleton className="h-16" />
           </div>
         ) : status === "gagal" ? (
-          <div role="alert" className="space-y-2 rounded-2xl border border-destructive/40 bg-card p-4">
+          <div role="alert" className="space-y-2 rounded-2xl border border-destructive/40 kaca p-4">
             <p className="text-sm text-destructive">Menu gagal dimuat: {galat}</p>
             <Button variant="outline" size="sm" onClick={() => void muat()}>
               Coba lagi
@@ -187,13 +187,13 @@ export default function MenuPage() {
               <li
                 key={m.id}
                 className={cn(
-                  "flex items-center gap-3 rounded-2xl border bg-card py-2.5 pl-3 pr-1.5 transition-colors",
+                  "flex items-center gap-3 rounded-2xl border kaca py-2.5 pl-3 pr-1.5 transition-colors",
                   editId === m.id && "border-primary ring-2 ring-primary/60"
                 )}
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-base font-bold text-brand"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-base font-bold text-sage"
                 >
                   {m.nama.charAt(0)}
                 </span>

@@ -152,7 +152,7 @@ export default function RekapPage() {
       </div>
 
       {galat ? (
-        <div role="alert" className="space-y-2 rounded-2xl border border-destructive/40 bg-card p-4">
+        <div role="alert" className="space-y-2 rounded-2xl border border-destructive/40 kaca p-4">
           <p className="text-sm text-destructive">Rekap gagal dimuat: {galat}</p>
           <Button variant="outline" size="sm" onClick={() => setMuatUlang((n) => n + 1)}>
             Muat ulang
@@ -173,7 +173,7 @@ export default function RekapPage() {
         </div>
       ) : (
         <>
-          <div className="rounded-3xl bg-primary px-5 py-4 text-primary-foreground">
+          <div className="kaca rounded-3xl border bg-primary/70 px-5 py-4 text-primary-foreground">
             <p className="text-sm">Total penjualan, {r.jumlah} nota</p>
             <p className="mt-0.5 font-display text-3xl font-bold tracking-tight">
               {formatRupiah(r.total)}
@@ -204,7 +204,7 @@ export default function RekapPage() {
                 Nota pada periode ini belum berisi item.
               </div>
             ) : (
-              <div className="overflow-hidden rounded-2xl border bg-card">
+              <div className="overflow-hidden rounded-2xl border kaca">
                 <table className="w-full table-fixed border-collapse text-[13px]">
                   <caption className="sr-only">Rincian item terjual per hari, {label}</caption>
                   <colgroup>
@@ -214,7 +214,7 @@ export default function RekapPage() {
                     <col className="w-[3.75rem]" />
                     <col className="w-[4.5rem]" />
                   </colgroup>
-                  <thead className="bg-muted text-left">
+                  <thead className="bg-white/40 text-left">
                     <tr className="text-xs font-semibold">
                       <th
                         scope="col"
@@ -270,7 +270,7 @@ export default function RekapPage() {
                       </tr>
                     </tbody>
                   ))}
-                  <tfoot className="bg-muted/60 text-[13px]">
+                  <tfoot className="bg-white/40 text-[13px]">
                     {ongkir > 0 && (
                       <tr className="border-t">
                         <th scope="row" colSpan={4} className="py-2 pl-3 pr-1 text-left font-medium">

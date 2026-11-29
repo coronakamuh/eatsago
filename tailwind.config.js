@@ -30,6 +30,7 @@ export default {
           foreground: "hsl(var(--accent-foreground))",
         },
         brand: "hsl(var(--brand))",
+        sage: "hsl(var(--sage))",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

@@ -4,25 +4,26 @@
 
 @layer base {
   :root {
-    /* Krim (cream) dan pink sago */
-    --background: 35 100% 95%;
-    --foreground: 337 30% 18%;
-    --card: 36 100% 98%;
-    --card-foreground: 337 30% 18%;
-    --primary: 340 80% 81%;
-    --primary-foreground: 337 35% 17%;
-    --secondary: 340 85% 94%;
-    --secondary-foreground: 337 30% 22%;
-    --muted: 35 70% 91%;
-    --muted-foreground: 337 14% 40%;
-    --accent: 340 85% 92%;
-    --accent-foreground: 337 30% 18%;
-    --brand: 342 62% 40%;
-    --destructive: 0 68% 46%;
+    /* Kaca (glassmorphism) pink dan sage */
+    --background: 150 30% 95%;
+    --foreground: 165 25% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 165 25% 14%;
+    --primary: 340 80% 82%;
+    --primary-foreground: 335 40% 16%;
+    --secondary: 140 28% 85%;
+    --secondary-foreground: 165 25% 16%;
+    --muted: 140 20% 90%;
+    --muted-foreground: 165 12% 30%;
+    --accent: 340 70% 90%;
+    --accent-foreground: 165 25% 14%;
+    --brand: 342 62% 38%;
+    --sage: 152 28% 30%;
+    --destructive: 0 68% 44%;
     --destructive-foreground: 0 0% 100%;
-    --border: 30 55% 86%;
-    --input: 28 35% 78%;
-    --ring: 342 62% 45%;
+    --border: 150 18% 82%;
+    --input: 155 14% 62%;
+    --ring: 342 62% 42%;
     --radius: 1rem;
   }
 
@@ -30,8 +31,36 @@
     @apply border-border;
   }
 
+  html {
+    min-height: 100%;
+    background-color: hsl(var(--background));
+    background-image: linear-gradient(
+      150deg,
+      #fbd3e1 0%,
+      #f4e6ea 38%,
+      #dbe9db 72%,
+      #c3dcc9 100%
+    );
+    background-attachment: fixed;
+  }
+
+  /* Gumpalan warna lembut di belakang kaca */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(38rem 30rem at 8% 6%, rgb(244 143 177 / 0.45), transparent 60%),
+      radial-gradient(34rem 28rem at 96% 38%, rgb(143 188 150 / 0.55), transparent 62%),
+      radial-gradient(30rem 26rem at 20% 100%, rgb(143 188 150 / 0.45), transparent 60%),
+      radial-gradient(24rem 20rem at 90% 0%, rgb(248 180 205 / 0.4), transparent 60%);
+  }
+
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply text-foreground font-sans antialiased;
+    background: transparent;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;
   }
@@ -48,5 +77,25 @@
       animation: none !important;
       transition: none !important;
     }
+  }
+}
+
+@layer components {
+  /* Permukaan kaca: tembus pandang, buram halus, tepi putih tipis */
+  .kaca {
+    background-color: rgb(255 255 255 / 0.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border-color: rgb(255 255 255 / 0.7);
+    box-shadow:
+      0 8px 28px -12px rgb(60 90 70 / 0.28),
+      inset 0 1px 0 rgb(255 255 255 / 0.65);
+  }
+  .kaca-tebal {
+    background-color: rgb(255 255 255 / 0.78);
+    -webkit-backdrop-filter: blur(28px) saturate(1.6);
+    backdrop-filter: blur(28px) saturate(1.6);
+    border-color: rgb(255 255 255 / 0.85);
+    box-shadow: 0 -10px 40px -12px rgb(60 90 70 / 0.35);
   }
 }

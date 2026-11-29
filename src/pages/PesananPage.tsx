@@ -69,7 +69,7 @@ function JumlahInput({
       }}
       onBlur={() => setTeks(String(nilai))}
       onFocus={(e) => e.target.select()}
-      className="h-9 w-12 rounded-lg border border-input bg-background text-center text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="h-9 w-12 rounded-lg border border-input bg-white/60 text-center text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     />
   );
 }
@@ -211,7 +211,7 @@ export default function PesananPage({
                 type="button"
                 aria-haspopup="dialog"
                 onClick={() => setPilihBuka(true)}
-                className="flex h-11 w-full items-center justify-between rounded-xl border border-input bg-background px-3 text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-11 w-full items-center justify-between rounded-xl border border-input bg-white/60 backdrop-blur-sm px-3 text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Pilih menu
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -257,19 +257,18 @@ export default function PesananPage({
               ))}
             </ul>
           )}
+          <div className="flex justify-center border-t border-white/60 py-1.5">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              onClick={kosongkan}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {mengedit ? "Batal edit" : "Kosongkan"}
+            </Button>
+          </div>
         </Card>
-
-        <div className="flex justify-center">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground"
-            onClick={kosongkan}
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            {mengedit ? "Batal edit" : "Kosongkan"}
-          </Button>
-        </div>
 
         <Sheet open={pilihBuka} onClose={() => setPilihBuka(false)} judul="Pilih menu">
           <ul className="-mx-2 space-y-1">
@@ -422,7 +421,7 @@ export default function PesananPage({
         </Card>
       </div>
 
-      <div className="sticky bottom-0 border-t bg-background/90 px-5 py-3 backdrop-blur">
+      <div className="sticky bottom-0 kaca border-t px-5 py-3">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs text-muted-foreground">

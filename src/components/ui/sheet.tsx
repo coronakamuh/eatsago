@@ -47,10 +47,10 @@ export function Sheet({
       aria-modal="true"
       aria-label={judul}
     >
-      <div className="absolute inset-0 bg-foreground/30" onClick={onClose} />
+      <div className="absolute inset-0 bg-foreground/30 backdrop-blur-sm" onClick={onClose} />
       <div
         className={cn(
-          "relative max-h-[85vh] w-full max-w-md overflow-y-auto border bg-background p-5 shadow-xl",
+          "relative max-h-[85vh] w-full max-w-md overflow-y-auto kaca-tebal border p-5",
           tengah
             ? "rounded-2xl"
             : "rounded-t-2xl pb-[calc(env(safe-area-inset-bottom)+1.25rem)]"

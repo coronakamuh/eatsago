@@ -116,7 +116,7 @@ export default function RiwayatPage({
                     <button
                       type="button"
                       onClick={() => onBuka(n)}
-                      className="flex w-full items-center gap-3 rounded-2xl border bg-card p-3.5 text-left shadow-sm transition-transform active:scale-[0.99]"
+                      className="flex w-full items-center gap-3 rounded-2xl border kaca p-3.5 text-left transition-transform active:scale-[0.99]"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">

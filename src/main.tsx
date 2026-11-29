@@ -16,7 +16,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         unstyled: true,
         classNames: {
           toast:
-            "flex w-full items-start gap-3 rounded-lg border bg-card p-4 font-sans text-sm text-card-foreground shadow-md",
+            "flex w-full items-start gap-3 kaca-tebal rounded-xl border p-4 font-sans text-sm text-card-foreground",
           title: "font-medium",
           description: "text-xs text-muted-foreground",
           success: "border-primary",

@@ -11,7 +11,7 @@ import { pesanGalat } from "@/lib/supabase";
 import { BAWAAN, usePengaturanStore } from "@/store/pengaturan";
 
 const gayaTeks =
-  "flex w-full rounded-xl border border-input bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
+  "flex w-full rounded-xl border border-input bg-white/60 px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
 
 export default function PengaturanPage() {
   const p = usePengaturanStore();

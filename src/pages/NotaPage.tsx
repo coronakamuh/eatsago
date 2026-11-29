@@ -101,7 +101,7 @@ export default function NotaPage({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl bg-muted p-4">
+      <div className="overflow-x-auto rounded-2xl bg-white/40 p-4 backdrop-blur-sm">
         <div className="mx-auto w-fit shadow-md">
           <Nota ref={notaRef} data={nota} />
         </div>

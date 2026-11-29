@@ -80,7 +80,7 @@ export default function TanggalPicker({
         id={id}
         type="button"
         onClick={bukaKalender}
-        className="flex h-11 w-full items-center justify-between rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-11 w-full items-center justify-between rounded-xl border border-input bg-white/60 backdrop-blur-sm px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span>{value ? tanggalNota(value) : "Pilih tanggal"}</span>
         <CalendarDays className="h-4 w-4 text-muted-foreground" />

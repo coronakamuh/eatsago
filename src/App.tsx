@@ -6,6 +6,8 @@ import {
   Settings,
   UtensilsCrossed,
 } from "lucide-react";
+import IkonWhatsApp from "@/components/IkonWhatsApp";
+import { uraiKepala } from "@/lib/kepala";
 import { cn } from "@/lib/utils";
 import type { NotaTersimpan } from "@/lib/tipe";
 import MenuPage from "@/pages/MenuPage";
@@ -19,7 +21,6 @@ import { useOrderStore } from "@/store/order";
 import { usePengaturanStore } from "@/store/pengaturan";
 
 const APP_NAME = "Eat.Sago";
-const APP_VERSION = "v0.11.3";
 
 type TabId = "pesanan" | "riwayat" | "rekap" | "menu" | "pengaturan";
 
@@ -39,6 +40,9 @@ export default function App() {
 
   const muatMenu = useMenuStore((s) => s.muat);
   const muatPengaturan = usePengaturanStore((s) => s.muat);
+  // Sub judul header sama dengan kepala nota
+  const kepala = usePengaturanStore((s) => s.kepala);
+  const kepalaBaris = uraiKepala(kepala).baris;
 
   useEffect(() => {
     void muatMenu();
@@ -67,18 +71,26 @@ export default function App() {
 
   return (
     <div className="mx-auto flex h-[100dvh] max-w-md flex-col">
-      <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-border/70 px-5 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
-        <span aria-hidden="true" />
+      <header className="kaca shrink-0 rounded-b-3xl border-x-0 border-t-0 px-5 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-center">
         <h1 className="m-0">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt={APP_NAME}
-            className="h-9 w-auto drop-shadow-[0_2px_3px_hsl(340_45%_50%/0.35)]"
+            className="mx-auto h-9 w-auto drop-shadow-[0_2px_3px_hsl(340_45%_50%/0.35)]"
           />
         </h1>
-        <span className="justify-self-end text-xs tracking-wide text-muted-foreground">
-          {APP_VERSION}
-        </span>
+        <div className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+          {kepalaBaris.map((b, i) =>
+            b.wa ? (
+              <div key={i} className="flex items-center justify-center gap-1">
+                <IkonWhatsApp className="h-3 w-3 shrink-0" />
+                <span>{b.teks}</span>
+              </div>
+            ) : (
+              <div key={i}>{b.teks}</div>
+            )
+          )}
+        </div>
       </header>
 
       <main ref={mainRef} className="flex-1 overflow-y-auto overscroll-contain">
@@ -114,7 +126,7 @@ export default function App() {
         aria-label="Menu utama"
         className="shrink-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-1"
       >
-        <ul className="grid grid-cols-5 rounded-3xl border bg-card p-1 shadow-[0_6px_18px_-8px_hsl(340_40%_30%/0.35)]">
+        <ul className="grid grid-cols-5 kaca rounded-3xl border p-1">
           {tabs.map(({ id, label, icon: Icon }) => (
             <li key={id}>
               <button
