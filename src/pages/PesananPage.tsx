@@ -159,32 +159,6 @@ export default function PesananPage({
           </Button>
         </div>
 
-        <Card>
-          <CardContent className="space-y-3 p-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="pelanggan" className="text-xs text-muted-foreground">
-                Nama pelanggan
-              </Label>
-              <Input
-                id="pelanggan"
-                placeholder="Contoh: Budi"
-                value={o.nama}
-                onChange={(e) => o.setNama(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="tanggal" className="text-xs text-muted-foreground">
-                Tanggal
-              </Label>
-              <TanggalPicker
-                id="tanggal"
-                value={o.tanggal}
-                onChange={o.setTanggal}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
         <Card className="overflow-hidden">
           <div className="flex items-baseline justify-between px-4 pb-2 pt-4">
             <h3 className="text-sm font-semibold">Pilih menu</h3>
@@ -262,6 +236,32 @@ export default function PesananPage({
               ))}
             </ul>
           )}
+        </Card>
+
+        <Card>
+          <CardContent className="grid grid-cols-[1fr_1.1fr] gap-3 p-4">
+            <div className="space-y-1">
+              <Label htmlFor="pelanggan" className="text-xs text-muted-foreground">
+                Nama pelanggan
+              </Label>
+              <Input
+                id="pelanggan"
+                placeholder="Contoh: Budi"
+                value={o.nama}
+                onChange={(e) => o.setNama(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="tanggal" className="text-xs text-muted-foreground">
+                Tanggal
+              </Label>
+              <TanggalPicker
+                id="tanggal"
+                value={o.tanggal}
+                onChange={o.setTanggal}
+              />
+            </div>
+          </CardContent>
         </Card>
 
         <Card>
