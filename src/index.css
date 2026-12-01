@@ -99,3 +99,97 @@
     box-shadow: 0 -10px 40px -12px rgb(60 90 70 / 0.35);
   }
 }
+
+/* ===== Tema Material You (bawaan): warna tonal, tanpa kaca dan bayangan ===== */
+html[data-tema="material"] {
+  --background: 0 100% 98%;
+  --foreground: 351 16% 12%;
+  --card: 351 100% 97%;
+  --card-foreground: 351 16% 12%;
+  --primary: 341 51% 43%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 343 40% 90%;
+  --secondary-foreground: 351 16% 14%;
+  --muted: 349 43% 93%;
+  --muted-foreground: 345 9% 30%;
+  --accent: 345 100% 92%;
+  --accent-foreground: 337 100% 12%;
+  --brand: 341 51% 43%;
+  --sage: 135 12% 35%;
+  --destructive: 0 75% 42%;
+  --border: 349 17% 80%;
+  --input: 349 7% 49%;
+  --ring: 341 51% 43%;
+}
+html[data-tema="material"] {
+  background-image: none;
+  background-color: #fff8f8;
+}
+html[data-tema="material"] body::before {
+  display: none;
+}
+html[data-tema="material"] body,
+html[data-tema="material"] h1,
+html[data-tema="material"] h2,
+html[data-tema="material"] h3,
+html[data-tema="material"] .font-display {
+  font-family: "Roboto", system-ui, sans-serif;
+  letter-spacing: 0;
+}
+html[data-tema="material"] .kaca {
+  background-color: #fff0f2;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-tema="material"] .kaca-tebal {
+  background-color: #f5e4e7;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: 0 -4px 24px -8px rgb(60 10 30 / 0.25);
+}
+html[data-tema="material"] .nav-bar {
+  background-color: #fbeaec;
+}
+html[data-tema="material"] .nav-bar [aria-current="page"] {
+  background-color: #ffd9e2;
+  color: #3f001b;
+}
+html[data-tema="material"] .tombol {
+  border-radius: 9999px;
+  box-shadow: none;
+}
+html[data-tema="material"] .tombol.border {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-tema="material"] [class*="bg-white/60"] {
+  background-color: #fff8f8;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-tema="material"] [class*="bg-white/45"] {
+  background-color: #f0dde1;
+}
+html[data-tema="material"] [class*="bg-white/40"] {
+  background-color: #f5e4e7;
+}
+html[data-tema="material"] [class*="bg-white/85"] {
+  background-color: #ffd9e2;
+  color: #3f001b;
+  box-shadow: none;
+}
+html[data-tema="material"] [class*="bg-primary/"] {
+  background-color: #ffd9e2;
+  color: #3f001b;
+}
+html[data-tema="material"] [class*="bg-secondary"] {
+  background-color: #d2e8d5;
+  color: #0c1f13;
+}
+html[data-tema="material"] [class*="text-sage"] {
+  color: #0c1f13;
+}

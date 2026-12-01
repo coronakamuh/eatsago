@@ -132,7 +132,7 @@ export default function App() {
         aria-label="Menu utama"
         className="relative z-10 shrink-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-1"
       >
-        <ul className="grid grid-cols-5 kaca rounded-3xl border p-1">
+        <ul className="nav-bar grid grid-cols-5 kaca rounded-3xl border p-1">
           {tabs.map(({ id, label, icon: Icon }) => (
             <li key={id}>
               <button

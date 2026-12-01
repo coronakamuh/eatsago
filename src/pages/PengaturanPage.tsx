@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Download, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
+import { Segmen } from "@/components/ui/segmen";
+import { ambilTema, terapkanTema, type Tema } from "@/lib/tema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,6 +22,7 @@ export default function PengaturanPage() {
   const [ucapan, setUcapan] = useState(p.ucapan);
   const [lebarTeks, setLebarTeks] = useState(String(p.lebarCm));
   const [menyimpan, setMenyimpan] = useState(false);
+  const [tema, setTemaState] = useState<Tema>(ambilTema);
   const [sibuk, setSibuk] = useState<"cadangan" | "excel" | null>(null);
 
   // Isi form ikut berubah saat data dari database masuk atau tersimpan
@@ -101,6 +104,23 @@ export default function PengaturanPage() {
       <div>
         <h2 className="font-display text-xl font-bold leading-tight">Pengaturan Nota</h2>
       </div>
+
+      <Card>
+        <CardContent className="space-y-2 p-4">
+          <Label className="text-sm font-semibold">Tema aplikasi</Label>
+          <Segmen
+            nilai={tema}
+            onPilih={(t) => {
+              setTemaState(t);
+              terapkanTema(t);
+            }}
+            opsi={[
+              { nilai: "material", teks: "Material You" },
+              { nilai: "kaca", teks: "Kaca pink sage" },
+            ]}
+          />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="space-y-2 p-4">

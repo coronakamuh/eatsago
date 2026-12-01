@@ -2,7 +2,8 @@
 
 Aplikasi web pembuat nota pesanan dessert Eat.Sago (mutiara, buah, jelly, susu, keju).
 
-- Versi saat ini: **v0.13.4** (titik pemisah header di akhir baris, bukan awal baris baru)
+- Versi saat ini: **v0.14.0** (tema Material You jadi bawaan; tema kaca pink sage tetap ada dan bisa dipilih di Pengaturan)
+- v0.13.4: titik pemisah header di akhir baris
 - v0.13.3: keterangan header turun baris
 - v0.13.2: pemisah titik bulat di header
 - v0.13.1: header ringkas, ikon isian, satuan kapital

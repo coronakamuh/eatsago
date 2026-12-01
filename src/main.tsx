@@ -5,6 +5,9 @@ import App from "./App";
 import KunciPin from "./components/KunciPin";
 import { KonfirmasiProvider } from "./components/konfirmasi";
 import "./index.css";
+import { ambilTema, terapkanTema } from "./lib/tema";
+
+terapkanTema(ambilTema(), false);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
