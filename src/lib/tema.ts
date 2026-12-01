@@ -5,9 +5,9 @@ const WARNA: Record<Tema, string> = { material: "#fff8f8", kaca: "#fff6ea" };
 
 export function ambilTema(): Tema {
   try {
-    return localStorage.getItem(KUNCI) === "kaca" ? "kaca" : "material";
+    return localStorage.getItem(KUNCI) === "material" ? "material" : "kaca";
   } catch {
-    return "material";
+    return "kaca";
   }
 }
 

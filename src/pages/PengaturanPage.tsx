@@ -115,8 +115,8 @@ export default function PengaturanPage() {
               terapkanTema(t);
             }}
             opsi={[
-              { nilai: "material", teks: "Material You" },
               { nilai: "kaca", teks: "Kaca pink sage" },
+              { nilai: "material", teks: "Material You" },
             ]}
           />
         </CardContent>
